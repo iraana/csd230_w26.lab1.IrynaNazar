@@ -1,15 +1,11 @@
 package csd230.lab1;
 
-
 import com.github.javafaker.Commerce;
 import com.github.javafaker.Faker;
 import csd230.lab1.entities.BookEntity;
 import csd230.lab1.entities.CartEntity;
 import csd230.lab1.entities.ProductEntity;
 import csd230.lab1.entities.UserEntity;
-import csd230.lab1.pojos.Cart;
-import csd230.lab1.pojos.Magazine;
-import csd230.lab1.pojos.Product;
 import csd230.lab1.repositories.CartRepository;
 import csd230.lab1.repositories.ProductRepository;
 import csd230.lab1.repositories.UserEntityRepository;
@@ -20,7 +16,6 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.List;
-import java.util.Optional;
 
 
 @SpringBootApplication
@@ -60,12 +55,18 @@ public class Application implements CommandLineRunner {
         String priceString = faker.commerce().price();
 
 
-        BookEntity book = new BookEntity(
-                fakeBook.title(),
-                Double.parseDouble(priceString),
-                10,
-                fakeBook.author());
-        ;
+        for (int i = 0; i < 5; i++) {
+
+            BookEntity book = new BookEntity(
+                    faker.book().title(),
+                    Double.parseDouble(faker.commerce().price()),
+                    10 + i,
+                    faker.book().author()
+            );
+
+            productRepository.save(book);
+        }
+
 
 
         // --- START NEW CODE ---
@@ -78,20 +79,20 @@ public class Application implements CommandLineRunner {
         );
 
 
-        CartEntity cart = new CartEntity();
-        cartRepository.save(cart);
-
-
-        // create a book
-        // add book to the cart
-        cart.addProduct(book);
-        // book.setCart(cart); // dont have to set cart because cart.addProduct() does it for you
-        cartRepository.save(cart);
-
-
-        cart.addProduct(magazine);
-        // magazine.setCart(cart);
-        cartRepository.save(cart);
+//        CartEntity cart = new CartEntity();
+//        cartRepository.save(cart);
+//
+//
+//        // create a book
+//        // add book to the cart
+//        cart.addProduct(book);
+//        // book.setCart(cart); // dont have to set cart because cart.addProduct() does it for you
+//        cartRepository.save(cart);
+//
+//
+//        cart.addProduct(magazine);
+//        // magazine.setCart(cart);
+//        cartRepository.save(cart);
 
 
 

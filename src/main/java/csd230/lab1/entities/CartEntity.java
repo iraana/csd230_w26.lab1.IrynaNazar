@@ -23,6 +23,15 @@ public class CartEntity {
             inverseJoinColumns = @JoinColumn(name = "product_id")
     )
     private Set<ProductEntity> products = new LinkedHashSet<>();
+
+    @OneToOne
+    @JoinColumn(name = "user_id")
+    private UserEntity user;
+    // ... Getters and Setters for user ...
+    public UserEntity getUser() { return user; }
+    public void setUser(UserEntity user) { this.user = user; }
+
+
     public CartEntity() {}
     public void addProduct(ProductEntity product) {
         this.products.add(product);
