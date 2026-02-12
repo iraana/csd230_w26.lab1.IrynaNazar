@@ -32,6 +32,13 @@ public class WebSecurityConfig {
                         // Allow public access to register as well
                         .requestMatchers("/h2-console/**", "/login", "/register", "/css/**", "/js/**").permitAll()
 
+                        // --- ADD THESE LINES FOR SWAGGER ---
+                        .requestMatchers(
+                                "/v3/api-docs/**",
+                                "/swagger-ui/**",
+                                "/swagger-ui.html"
+                        ).permitAll()
+
                         // 2. Admin only endpoints (CRUD operations on books)
                         .requestMatchers("/books/add", "/books/edit/**", "/books/delete/**").hasRole("ADMIN")
 
