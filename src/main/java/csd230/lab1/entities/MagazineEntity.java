@@ -1,5 +1,6 @@
 package csd230.lab1.entities;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Temporal;
@@ -10,10 +11,14 @@ import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.Objects;
 
-@Entity @DiscriminatorValue("MAGAZINE")
+@Entity
+@DiscriminatorValue("MAGAZINE")
 public class MagazineEntity extends PublicationEntity {
     private int orderQty;
+
+    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
     private LocalDateTime currentIssue;
+
     public MagazineEntity() {}
     public MagazineEntity(String t, double p, int c, int o, LocalDateTime d) { super(t, p, c); this.orderQty = o; this.currentIssue = d; }
     public int getOrderQty() { return orderQty; }

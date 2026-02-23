@@ -1,6 +1,5 @@
 package csd230.lab1.config;
 
-
 import csd230.lab1.services.CustomUserDetailsService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -16,31 +15,40 @@ import org.springframework.security.web.SecurityFilterChain;
 @EnableWebSecurity
 public class WebSecurityConfig {
 
-
     private final CustomUserDetailsService userDetailsService;
-
 
     public WebSecurityConfig(CustomUserDetailsService userDetailsService) {
         this.userDetailsService = userDetailsService;
     }
 
-
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .authorizeHttpRequests((requests) -> requests
-                        // Allow public access to register as well
-                        .requestMatchers("/h2-console/**", "/login", "/register", "/css/**", "/js/**").permitAll()
+                        // 1. Allow public access to specific endpoints
+                        .requestMatchers("/h2-console/**",
+                                "/login",
+                                "/css/**",
+                                "/js/**",
+                                "/api/rest/**",
+                                "/error"    // allow unrestricted access to rest api for testing
+                        ).permitAll()
 
                         // --- ADD THESE LINES FOR SWAGGER ---
                         .requestMatchers(
-                                "/v3/api-docs/**",
-                                "/swagger-ui/**",
-                                "/swagger-ui.html"
+                                "/v3/api-docs",          // The actual JSON data
+                                "/v3/api-docs/**",       // Support for groups
+                                "/swagger-ui/**",        // UI static resources
+                                "/swagger-ui.html",      // UI entry point
+                                "/v3/api-docs.yaml"      // YAML version
                         ).permitAll()
+
+
+                        // ------------------------------------
 
                         // 2. Admin only endpoints (CRUD operations on books)
                         .requestMatchers("/books/add", "/books/edit/**", "/books/delete/**").hasRole("ADMIN")
+                        .requestMatchers("/magazines/add", "/magazines/edit/**", "/magazines/delete/**").hasRole("ADMIN")
 
                         // 3. All other requests (view books, cart) require login
                         .anyRequest().authenticated()
@@ -56,23 +64,20 @@ public class WebSecurityConfig {
                         .permitAll()
                 );
 
-
         // Required for H2 Console to work with Spring Security (it uses frames)
         http.headers(headers -> headers.frameOptions(frameOptions -> frameOptions.disable()));
 
         // Disable CSRF specifically for H2 Console
-        http.csrf(csrf -> csrf.ignoringRequestMatchers("/h2-console/**"));
-
+// Completely disable CSRF for local testing
+        http.csrf(csrf -> csrf.disable());
 
         return http.build();
     }
-
 
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
-
 
     @Bean
     public DaoAuthenticationProvider authenticationProvider() {

@@ -2,10 +2,12 @@ package csd230.lab1.entities;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.MappedSuperclass;
 
 import java.util.Objects;
 
-@Entity
+
+@MappedSuperclass
 public abstract class PublicationEntity extends ProductEntity {
     private String title;
     @Column(name = "pub_price") private double price;

@@ -2,10 +2,7 @@ package csd230.lab1;
 
 import com.github.javafaker.Commerce;
 import com.github.javafaker.Faker;
-import csd230.lab1.entities.BookEntity;
-import csd230.lab1.entities.CartEntity;
-import csd230.lab1.entities.ProductEntity;
-import csd230.lab1.entities.UserEntity;
+import csd230.lab1.entities.*;
 import csd230.lab1.repositories.CartRepository;
 import csd230.lab1.repositories.ProductRepository;
 import csd230.lab1.repositories.UserEntityRepository;
@@ -84,6 +81,7 @@ public class Application implements CommandLineRunner {
 
 
 
+
         // --- START NEW CODE ---
         csd230.lab1.entities.MagazineEntity magazine = new csd230.lab1.entities.MagazineEntity(
                 faker.lorem().word() + " Magazine",
@@ -92,6 +90,8 @@ public class Application implements CommandLineRunner {
                 50,
                 java.time.LocalDateTime.now()
         );
+
+        productRepository.save(magazine);
 
 
 //        CartEntity cart = new CartEntity();

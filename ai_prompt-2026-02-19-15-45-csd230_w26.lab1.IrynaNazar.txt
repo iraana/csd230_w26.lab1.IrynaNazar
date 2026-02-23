@@ -1,0 +1,3656 @@
+CONTEXT FOR AI MODEL
+Generated from: /Users/iranazar/Desktop/26W/Advances Web App/lab1/csd230_w26.lab1.IrynaNazar
+Timestamp: 2026-02-19-15-45
+
+--- PROJECT STRUCTURE ---
+|-- csd230_w26.lab1.IrynaNazar/
+    |-- docker-compose.yaml
+    |-- documentation/
+        |-- bookstore.f25-2025-11-17-211001.mmd
+        |-- bookstore-2025-12-04-213439.png
+    |-- pom.xml
+    |-- .gitignore
+    |-- .gitattributes
+    |-- .files2ignore
+    |-- src/
+        |-- test/
+            |-- java/
+                |-- csd230/
+                    |-- lab1/
+                        |-- ApplicationTests.java
+                        |-- entities/
+                            |-- AllEntitiesTest.java
+        |-- main/
+            |-- resources/
+                |-- templates/
+                    |-- bookDetails.html
+                    |-- bookList.html
+                    |-- register.html
+                    |-- login.html
+                    |-- cartDetails.html
+                    |-- addBook.html
+                    |-- editBook.html
+                |-- application.properties
+                |-- application-mysql.properties
+            |-- java/
+                |-- csd230/
+                    |-- lab1/
+                        |-- Application.java
+                        |-- config/
+                            |-- WebSecurityConfig.java
+                        |-- repositories/
+                            |-- MagazineRepository.java
+                            |-- ProductRepository.java
+                            |-- TicketRepository.java
+                            |-- PhoneRepository.java
+                            |-- LaptopRepository.java
+                            |-- CartRepository.java
+                            |-- PublicationRepository.java
+                            |-- BookRepository.java
+                            |-- DiscMagRepository.java
+                            |-- UserEntityRepository.java
+                        |-- controllers/
+                            |-- RegisterController.java
+                            |-- CartController.java
+                            |-- exceptions/
+                                |-- GlobalExceptionAdvice.java
+                                |-- BookNotFoundException.java
+                                |-- MagazineNotFoundException.java
+                                |-- TicketNotFoundException.java
+                                |-- LaptopNotFoundException.java
+                                |-- PhoneNotFoundException.java
+                                |-- DiscMagNotFoundException.java
+                            |-- DiscMagRestController.java
+                            |-- BookController.java
+                            |-- MagazineRestController.java
+                            |-- PhoneRestController.java
+                            |-- BookRestController.java
+                            |-- LoginController.java
+                            |-- TicketRestController.java
+                            |-- LaptopRestController.java
+                        |-- pojos/
+                            |-- Phone.java
+                            |-- Laptop.java
+                            |-- Product.java
+                            |-- Publication.java
+                            |-- CartItem.java
+                            |-- Book.java
+                            |-- Ticket.java
+                            |-- Editable.java
+                            |-- DiscMag.java
+                            |-- Cart.java
+                            |-- ElectronicDevice.java
+                            |-- SaleableItem.java
+                            |-- CashTill.java
+                            |-- Magazine.java
+                        |-- services/
+                            |-- CustomUserDetailsService.java
+                        |-- entities/
+                            |-- ProductEntity.java
+                            |-- ElectronicDeviceEntity.java
+                            |-- LaptopEntity.java
+                            |-- PublicationEntity.java
+                            |-- CartEntity.java
+                            |-- UserEntity.java
+                            |-- BookEntity.java
+                            |-- DiscMagEntity.java
+                            |-- PhoneEntity.java
+                            |-- MagazineEntity.java
+                            |-- TicketEntity.java
+
+--------------------------------------------------
+
+--- FILE: docker-compose.yaml ---
+```
+# see https://hub.docker.com/_/mysql for environment variables
+# note changes port to 3307
+services:
+  mysql:
+    container_name: 'mysql'
+    image: 'mysql:latest'
+    environment:
+      MYSQL_DATABASE: csd230
+      MYSQL_PASSWORD: itstudies12345
+      MYSQL_ROOT_PASSWORD: itstudies12345
+      MYSQL_USER: fcarella
+    ports:
+      - '3307:3306'
+    volumes: # stores data in local folder: ./volumes
+      - ./volumes/mysql:/var/lib/mysql
+    restart: always
+```
+
+--- FILE: documentation/bookstore.f25-2025-11-17-211001.mmd ---
+```
+classDiagram
+%%    Editable <|--Product
+    Product <|--Ticket
+    Product <|--Publication
+    Publication <|-- Book
+    Publication <|-- Magazine
+    Magazine <|-- DiscMag
+
+    Product <|--ElectronicDevice
+    ElectronicDevice <|--Laptop
+    ElectronicDevice <|--Phone
+
+    SaleableItem <|.. Product
+    Serializable <|.. Product
+    Product <-- CashTill
+    Cart "0..*" -- "0..*" Product
+
+    class Product{
+        -String productId
+    }
+
+    class Cart {
+        -List<CartItem> items
+        +addItem(CartItem item)
+        +getItems()
+        +setItems(List<CartItem> items)
+        +toString()
+        +equals()
+        +hashCode()
+    }
+
+    class Serializable{
+        <<interface>>
+    }
+    class Ticket{
+        +description
+        +price
+        +sellItem()
+    }
+%%    class Editable{
+%%        <<abstract>>
+%%        -Scanner input
+%%        +String getInput(String)
+%%        +int getInput(int)
+%%        +double getInput(double)
+%%        +boolean getInput(boolean)
+%%        +Date getInput(Date)
+%%        +Enum getInput(Enum)
+%%        +edit()*
+%%        +initialize()*
+%%
+%%    }
+    class Publication{
+        <<Abstract>>
+        -String title
+        -double price
+        -int copies
+        +getPrice()
+
+        +Publication()
+        +Publication(String title, double price, int copies)
+        +toString()
+        +equals()
+        +hashCode()
+
+    }
+    class Book{
+        -String author
+        +edit()
+        +initialize()
+        +sellItem()
+
+        +Book()
+        +Book(String author)
+        +Book(String author, String title, double price, int copies)
+        +toString()
+        +equals()
+        +hashCode()
+
+    }
+    class Magazine{
+        -int orderQty
+        -java.util.Date currentIssue
+
+        +Magazine()
+        +Magazine(int orderQty, Date currentIssue, String title, double price, int copies)
+
+        +edit()
+        +initialize()
+        +sellItem()
+    }
+    class DiscMag{
+        -boolean hasDisc
+        +edit()
+        +initialize()
+        +sellItem()
+
+        +DiscMag()
+        +DiscMag(boolean, hasDisc, int orderQty, Date currentIssue, String title, double price, int copies)
+
+    }
+
+    class ElectronicDevice{
+        <<Abstract>>
+        -String brand
+        -double price
+        +getPrice()
+        +setPrice(double)
+        +getBrand()
+        +setBrand(String)
+        +edit()
+        +initialize()
+        +sellItem()
+    }
+
+    class Laptop{
+        -int ramSize
+        +Laptop()
+        +Laptop(String brand, double price, int ramSize)
+        +edit()
+        +initialize()
+        +sellItem()
+        +getPrice()
+        +toString()
+    }
+
+    class Phone{
+        -int storageSize
+        +Phone()
+        +Phone(String brand, double price, int storageSize)
+        +edit()
+        +initialize()
+        +sellItem()
+        +getPrice()
+        +toString()
+    }
+
+    class CashTill{
+        -double runningTotal
+        +CashTill()
+        +showTotal()
+        +sellItem(SaleableItem item)
+    }
+    class SaleableItem {
+        <<interface>>
+        +sellItem()
+        +getPrice()
+
+    }
+```
+
+--- FILE: pom.xml ---
+```
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>4.0.1</version>
+        <relativePath/> <!-- lookup parent from repository -->
+    </parent>
+    <groupId>csd230</groupId>
+    <artifactId>FirstnameLastname</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+    <name>Application</name>
+    <description>Lab 1</description>
+    <url/>
+    <licenses>
+        <license/>
+    </licenses>
+    <developers>
+        <developer/>
+    </developers>
+    <scm>
+        <connection/>
+        <developerConnection/>
+        <tag/>
+        <url/>
+    </scm>
+    <properties>
+        <java.version>17</java.version>
+    </properties>
+    <dependencies>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.github.javafaker</groupId>
+            <artifactId>javafaker</artifactId>
+            <version>1.0.2</version>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-thymeleaf</artifactId>
+        </dependency>
+
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
+        </dependency>
+        <!-- Thymeleaf Security Extras (for sec:authorize in HTML) -->
+        <dependency>
+            <groupId>org.thymeleaf.extras</groupId>
+            <artifactId>thymeleaf-extras-springsecurity6</artifactId>
+        </dependency>
+
+        <!-- Security Test (Optional but good practice) -->
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- Source: https://mvnrepository.com/artifact/org.springdoc/springdoc-openapi-starter-webmvc-ui -->
+        <dependency>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+            <version>3.0.0</version>
+            <scope>compile</scope>
+        </dependency>
+
+
+
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>
+```
+
+--- FILE: .gitignore ---
+```
+volumes/
+HELP.md
+target/
+.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+### STS ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+### IntelliJ IDEA ###
+.idea
+*.iws
+*.iml
+*.ipr
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+### VS Code ###
+.vscode/
+
+```
+
+--- FILE: .gitattributes ---
+```
+/mvnw text eol=lf
+*.cmd text eol=crlf
+
+```
+
+--- FILE: src/test/java/csd230/lab1/ApplicationTests.java ---
+```
+package csd230.lab1;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.context.SpringBootTest;
+
+@SpringBootTest
+class ApplicationTests {
+
+	@Test
+	void contextLoads() {
+	}
+
+}
+
+```
+
+--- FILE: src/test/java/csd230/lab1/entities/AllEntitiesTest.java ---
+```
+package csd230.lab1.entities;
+
+import com.github.javafaker.Faker;
+import csd230.lab1.repositories.*;
+import jakarta.persistence.EntityManager;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
+import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+@DataJpaTest
+@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
+class AllEntitiesTest {
+    @Autowired
+    private BookRepository bookRepository;
+    @Autowired
+    private MagazineRepository magazineRepository;
+
+    @Autowired
+    private DiscMagRepository discMagRepository;
+    @Autowired
+    private LaptopRepository laptopRepository;
+
+    @Autowired
+    private PhoneRepository phoneRepository;
+
+    @Autowired
+    private TicketRepository ticketRepository;
+
+    @Autowired
+    private CartRepository cartRepository;
+
+    @Autowired
+    private EntityManager entityManager;
+
+    private final Faker faker = new Faker();
+
+    @Test
+    void testBookCRUD() {
+        BookEntity book = new BookEntity(
+                faker.book().title(),
+                Double.parseDouble(faker.commerce().price()),
+                5,
+                faker.code().isbn10(),
+                faker.book().author()
+        );
+
+        bookRepository.save(book);
+        Long id = book.getId();
+
+        BookEntity found = bookRepository.findById(id).orElse(null);
+        assertNotNull(found);
+
+        found.setCopies(10);
+        bookRepository.save(found);
+
+        BookEntity updated = bookRepository.findById(id).orElse(null);
+        assertEquals(10, updated.getCopies());
+
+        bookRepository.delete(updated);
+        assertTrue(bookRepository.findById(id).isEmpty());
+    }
+
+    @Test
+    void testMagazineCRUD() {
+        MagazineEntity mag = new MagazineEntity(
+                faker.lorem().word() + " Magazine",
+                12.99,
+                20,
+                50,
+                LocalDateTime.now()
+        );
+
+        magazineRepository.save(mag);
+        Long id = mag.getId();
+
+        MagazineEntity found = magazineRepository.findById(id).orElse(null);
+        assertNotNull(found);
+
+        magazineRepository.delete(found);
+        assertTrue(magazineRepository.findById(id).isEmpty());
+    }
+
+    @Test
+    void testTicketCRUD() {
+        TicketEntity ticket = new TicketEntity(
+                "Event: " + faker.music().genre(),
+                49.99
+        );
+
+        ticketRepository.save(ticket);
+        Long id = ticket.getId();
+
+        TicketEntity found = ticketRepository.findById(id).orElse(null);
+        assertNotNull(found);
+
+        ticketRepository.delete(found);
+        assertTrue(ticketRepository.findById(id).isEmpty());
+    }
+
+    @Test
+    void testDiscMagCRUD() {
+        DiscMagEntity discMag = new DiscMagEntity(
+                faker.lorem().word() + " Disc Magazine",
+                14.99,
+                15,
+                30,
+                LocalDateTime.now(),
+                true
+        );
+
+        discMagRepository.save(discMag);
+        Long id = discMag.getId();
+
+        assertTrue(discMagRepository.findById(id).isPresent());
+
+        discMagRepository.deleteById(id);
+        assertTrue(discMagRepository.findById(id).isEmpty());
+    }
+
+    @Test
+    void testLaptopCRUD() {
+        LaptopEntity laptop = new LaptopEntity(
+                faker.company().name(),
+                Double.parseDouble(faker.commerce().price()),
+                16
+        );
+
+        laptopRepository.save(laptop);
+        Long id = laptop.getId();
+
+        LaptopEntity found = laptopRepository.findById(id).orElse(null);
+        assertNotNull(found);
+
+        found.setRamSize(32);
+        laptopRepository.save(found);
+
+        LaptopEntity updated = laptopRepository.findById(id).orElse(null);
+        assertEquals(32, updated.getRamSize());
+    }
+
+    @Test
+    void testPhoneCRUD() {
+        PhoneEntity phone = new PhoneEntity(
+                faker.company().name(),
+                Double.parseDouble(faker.commerce().price()),
+                256
+        );
+
+        phoneRepository.save(phone);
+        Long id = phone.getId();
+
+        PhoneEntity found = phoneRepository.findById(id).orElse(null);
+        assertNotNull(found);
+        assertEquals(256, found.getStorage());
+    }
+
+    @Test
+    void testCartWithProducts() {
+        BookEntity book = new BookEntity(
+                faker.book().title(),
+                Double.parseDouble(faker.commerce().price()),
+                3,
+                faker.code().isbn10(),
+                faker.book().author()
+        );
+
+        LaptopEntity laptop = new LaptopEntity(
+                faker.company().name(),
+                Double.parseDouble(faker.commerce().price()),
+                8
+        );
+
+        BookEntity savedBook = bookRepository.save(book);
+        LaptopEntity savedLaptop = laptopRepository.save(laptop);
+
+        CartEntity cart = new CartEntity();
+
+        cart.addProduct(savedBook);
+        cart.addProduct(savedLaptop);
+
+        CartEntity savedCart = cartRepository.save(cart);
+
+
+        assertNotNull(savedCart.getId());
+
+    }
+
+
+}
+```
+
+--- FILE: src/main/resources/templates/bookDetails.html ---
+```
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Book Details</title>
+</head>
+<body>
+<h1>Book Details</h1>
+<div th:if="${book}">
+    <p><strong>ID:</strong> <span th:text="${book.id}"></span></p>
+    <p><strong>Title:</strong> <span th:text="${book.title}"></span></p>
+    <p><strong>Author:</strong> <span th:text="${book.author}"></span></p>
+    <p><strong>Price:</strong> <span th:text="${book.price}"></span></p>
+    <p><strong>Copies:</strong> <span th:text="${book.copies}"></span></p>
+</div>
+<div th:unless="${book}">
+    <p>No book found.</p>
+</div>
+<a th:href="@{/books}">Back to List</a>
+</body>
+</html>
+
+```
+
+--- FILE: src/main/resources/templates/bookList.html ---
+```
+<!DOCTYPE html>
+<!-- Add the Spring Security Extras namespace -->
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <title>Book List</title>
+</head>
+<body>
+<div style="float:right">
+    <!-- Display logged in user -->
+    Logged in as: <span sec:authentication="name">User</span>
+
+    <!-- Logout Form (Must be POST for security) -->
+    <form th:action="@{/logout}" method="post" style="display:inline;">
+        <input type="submit" value="Sign Out"/>
+    </form>
+</div>
+<h1>Book List</h1>
+<p>
+    <a th:href="@{/cart}">View Cart</a>
+</p>
+<table border="1">
+    <thead>
+    <tr>
+        <th>Title</th>
+        <th>Author</th>
+        <th>Price</th>
+        <th>Copies</th>
+        <th>Actions</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="book : ${books}">
+        <td th:text="${book.title}"></td>
+        <td th:text="${book.author}"></td>
+        <td th:text="${book.price}"></td>
+        <td th:text="${book.copies}"></td>
+        <td>
+            <a th:href="@{/books/{id}(id=${book.id})}">Details</a>
+
+            <strong><a th:href="@{/cart/add/{id}(id=${book.id})}">Add to Cart</a></strong>
+            <!-- ADMIN ACTIONS: Hidden for normal users -->
+            <span sec:authorize="hasRole('ADMIN')">
+                        | <a th:href="@{/books/edit/{id}(id=${book.id})}">Edit</a>
+                        | <a th:href="@{/books/delete/{id}(id=${book.id})}">Delete</a>
+                    </span>
+        </td>
+    </tr>
+    </tbody>
+</table>
+<br/>
+<!-- Add Book button: Hidden for normal users -->
+<div sec:authorize="hasRole('ADMIN')">
+    <a th:href="@{/books/add}">Add New Book</a>
+</div>
+</body>
+</html>
+
+```
+
+--- FILE: src/main/resources/templates/register.html ---
+```
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Register</title>
+</head>
+<body>
+<h1>Register New User</h1>
+<form th:action="@{/register}" th:object="${user}" method="post">
+    <div>
+        <label>Username: <input type="text" th:field="*{username}" required/></label>
+    </div>
+    <div>
+        <label>Password: <input type="password" th:field="*{password}" required/></label>
+    </div>
+    <div>
+        <button type="submit">Register</button>
+    </div>
+</form>
+<br/>
+<a th:href="@{/login}">Back to Login</a>
+</body>
+</html>
+
+```
+
+--- FILE: src/main/resources/templates/login.html ---
+```
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Login</title>
+</head>
+<body>
+<h1>Please Sign In</h1>
+<div th:if="${param.error}" style="color:red">
+    Invalid username or password.
+</div>
+<div th:if="${param.logout}" style="color:green">
+    You have been logged out.
+</div>
+<!-- th:action automatically includes the CSRF token -->
+<form th:action="@{/login}" method="post">
+    <div>
+        <label>Username: <input type="text" name="username" autofocus="autofocus"/></label>
+    </div>
+    <div>
+        <label>Password: <input type="password" name="password"/></label>
+    </div>
+    <div>
+        <input type="submit" value="Sign In"/>
+    </div>
+</form>
+<p>New user? <a th:href="@{/register}">Register here</a></p>
+</body>
+</html>
+
+```
+
+--- FILE: src/main/resources/templates/cartDetails.html ---
+```
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.w3.org/1999/xhtml">
+<head>
+    <title>Shopping Cart</title>
+</head>
+<body>
+<div style="float:right">
+    <!-- Display logged in user -->
+    Logged in as: <span sec:authentication="name">User</span>
+
+    <!-- Logout Form (Must be POST for security) -->
+    <form th:action="@{/logout}" method="post" style="display:inline;">
+        <input type="submit" value="Sign Out"/>
+    </form>
+</div>
+<h1>Your Shopping Cart</h1>
+
+
+<div th:if="${cart.products.empty}">
+    <p>Your cart is empty.</p>
+</div>
+
+
+<table border="1" th:unless="${cart.products.empty}">
+    <thead>
+    <tr>
+        <th>Item Name / Description</th>
+        <th>Type</th>
+        <th>Price</th>
+        <th>Action</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="product : ${cart.products}">
+        <td>
+            <!-- 1. Handle Books/Magazines (they extend PublicationEntity which has 'title') -->
+            <!-- T(...) is used to reference the specific class type for checking -->
+            <span th:if="${product instanceof T(csd230.lab1.entities.PublicationEntity)}"
+                  th:text="${product.title}"></span>
+
+
+            <!-- 2. Handle Tickets (they have 'description') -->
+            <span th:if="${product instanceof T(csd230.lab1.entities.TicketEntity)}"
+                  th:text="${product.description}"></span>
+        </td>
+
+
+        <!-- Use the new helper method we added to ProductEntity -->
+        <td th:text="${product.productType}"></td>
+
+
+        <td th:text="${product.price}"></td>
+        <td>
+            <a th:href="@{/cart/remove/{id}(id=${product.id})}">Remove</a>
+        </td>
+    </tr>
+    </tbody>
+</table>
+
+
+<br/>
+<p>
+    <a th:href="@{/books}">Continue Shopping</a>
+</p>
+</body>
+</html>
+
+```
+
+--- FILE: src/main/resources/templates/addBook.html ---
+```
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Add Book</title>
+</head>
+<body>
+<h1>Add New Book</h1>
+<form action="#" th:action="@{/books/add}" th:object="${book}" method="post">
+    <label>Title: <input type="text" th:field="*{title}" required /></label><br/><br/>
+    <label>Author: <input type="text" th:field="*{author}" required /></label><br/><br/>
+    <label>Price: <input type="number" step="0.01" th:field="*{price}" required /></label><br/><br/>
+    <label>Copies: <input type="number" th:field="*{copies}" required /></label><br/><br/>
+    <button type="submit">Add Book</button>
+</form>
+<br/>
+<a th:href="@{/books}">Back to List</a>
+</body>
+</html>
+
+```
+
+--- FILE: src/main/resources/templates/editBook.html ---
+```
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Edit Book</title>
+</head>
+<body>
+<h1>Edit Book</h1>
+<form action="#" th:action="@{/books/edit/{id}(id=${book.id})}" th:object="${book}" method="post">
+    <input type="hidden" th:field="*{id}" />
+
+    <label>Title: <input type="text" th:field="*{title}" required /></label><br/><br/>
+    <label>Author: <input type="text" th:field="*{author}" required /></label><br/><br/>
+    <label>Price: <input type="number" step="0.01" th:field="*{price}" required /></label><br/><br/>
+    <label>Copies: <input type="number" th:field="*{copies}" required /></label><br/><br/>
+
+    <button type="submit">Update Book</button>
+</form>
+<br/>
+<a th:href="@{/books}">Back to List</a>
+</body>
+</html>
+
+```
+
+--- FILE: src/main/resources/application.properties ---
+```
+spring.application.name=Application
+# spring.jpa.hibernate.ddl-auto=create-drop
+spring.jpa.hibernate.ddl-auto=create
+spring.datasource.url=jdbc:mysql://localhost:3307/csd230
+spring.datasource.username=fcarella
+spring.datasource.password=itstudies12345
+spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver
+spring.jpa.show-sql=true
+spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.MySQLDialect
+```
+
+--- FILE: src/main/resources/application-mysql.properties ---
+```
+spring.datasource.url=jdbc:mysql://localhost:3307/csd230
+spring.datasource.username=fcarella
+spring.datasource.password=itstudies12345
+spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver
+# CHANGE THIS:
+spring.jpa.hibernate.ddl-auto=create
+spring.jpa.show-sql=true
+spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.MySQLDialect
+```
+
+--- FILE: src/main/java/csd230/lab1/Application.java ---
+```
+package csd230.lab1;
+
+import com.github.javafaker.Commerce;
+import com.github.javafaker.Faker;
+import csd230.lab1.entities.*;
+import csd230.lab1.repositories.CartRepository;
+import csd230.lab1.repositories.ProductRepository;
+import csd230.lab1.repositories.UserEntityRepository;
+import jakarta.transaction.Transactional;
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.annotation.Bean;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.web.servlet.config.annotation.CorsRegistry;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+
+import java.util.List;
+
+
+@SpringBootApplication
+public class Application implements CommandLineRunner {
+    private final ProductRepository productRepository;
+    private final CartRepository cartRepository;
+    private final UserEntityRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
+
+
+    public Application(ProductRepository productRepository,
+                       CartRepository cartRepository,
+                       UserEntityRepository userRepository,
+                       PasswordEncoder passwordEncoder
+    ) {
+        this.productRepository = productRepository;
+        this.cartRepository = cartRepository;
+        this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
+    }
+
+    @Bean
+    public WebMvcConfigurer corsConfigurer() {
+        return new WebMvcConfigurer() {
+            @Override
+            public void addCorsMappings(CorsRegistry registry) {
+                // Allow access to all /api endpoints from any origin
+                registry.addMapping("/api/**").allowedOrigins("*");
+            }
+        };
+    }
+
+
+
+    public static void main(String[] args) {
+        SpringApplication.run(Application.class, args);
+    }
+
+
+    @Override
+    @Transactional
+    public void run(String... args) throws Exception {
+        Faker faker = new Faker();
+        Commerce cm = faker.commerce();
+        com.github.javafaker.Number number = faker.number();
+        com.github.javafaker.Book fakeBook = faker.book();
+        String name = cm.productName();
+        String description = cm.material();
+        String priceString = faker.commerce().price();
+
+
+        for (int i = 0; i < 5; i++) {
+
+            BookEntity book = new BookEntity(
+                    faker.book().title(),
+                    Double.parseDouble(faker.commerce().price()),
+                    10 + i,
+                    faker.book().author()
+            );
+
+            productRepository.save(book);
+        }
+
+
+
+
+        // --- START NEW CODE ---
+        csd230.lab1.entities.MagazineEntity magazine = new csd230.lab1.entities.MagazineEntity(
+                faker.lorem().word() + " Magazine",
+                12.99,
+                20,
+                50,
+                java.time.LocalDateTime.now()
+        );
+
+        productRepository.save(magazine);
+
+
+//        CartEntity cart = new CartEntity();
+//        cartRepository.save(cart);
+//
+//
+//        // create a book
+//        // add book to the cart
+//        cart.addProduct(book);
+//        // book.setCart(cart); // dont have to set cart because cart.addProduct() does it for you
+//        cartRepository.save(cart);
+//
+//
+//        cart.addProduct(magazine);
+//        // magazine.setCart(cart);
+//        cartRepository.save(cart);
+
+
+
+
+        // productRepository.save(book);
+
+
+
+
+        List<ProductEntity> allProducts = productRepository.findAll();
+
+
+        for (ProductEntity p : allProducts) {
+            System.out.println(p.toString());
+        }
+        List<CartEntity> allCarts = cartRepository.findAll();
+        for (CartEntity c : allCarts) {
+            System.out.println(c.toString());
+            for (ProductEntity p : c.getProducts()) {
+                System.out.println(p.toString());
+            }
+        }
+
+
+        // ------------------------------------
+        // CREATE USERS (Lecture 2.6)
+        // ------------------------------------
+
+
+        // Admin User (Can Add/Edit/Delete)
+        UserEntity admin = new UserEntity("admin", passwordEncoder.encode("admin"), "ADMIN");
+        userRepository.save(admin);
+
+
+        // Regular User (Can only View/Buy)
+        UserEntity user = new UserEntity("user", passwordEncoder.encode("user"), "USER");
+        userRepository.save(user);
+
+
+        System.out.println("Default users created: admin/admin and user/user");
+
+
+    }
+
+
+}
+
+```
+
+--- FILE: src/main/java/csd230/lab1/config/WebSecurityConfig.java ---
+```
+package csd230.lab1.config;
+
+import csd230.lab1.services.CustomUserDetailsService;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.SecurityFilterChain;
+
+@Configuration
+@EnableWebSecurity
+public class WebSecurityConfig {
+
+    private final CustomUserDetailsService userDetailsService;
+
+    public WebSecurityConfig(CustomUserDetailsService userDetailsService) {
+        this.userDetailsService = userDetailsService;
+    }
+
+    @Bean
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        http
+                .authorizeHttpRequests((requests) -> requests
+                        // 1. Allow public access to specific endpoints
+                        .requestMatchers("/h2-console/**",
+                                "/login",
+                                "/css/**",
+                                "/js/**",
+                                "/api/rest/**"           // allow unrestricted access to rest api for testing
+
+                        ).permitAll()
+
+                        // --- ADD THESE LINES FOR SWAGGER ---
+                        .requestMatchers(
+                                "/v3/api-docs",          // The actual JSON data
+                                "/v3/api-docs/**",       // Support for groups
+                                "/swagger-ui/**",        // UI static resources
+                                "/swagger-ui.html",      // UI entry point
+                                "/v3/api-docs.yaml"      // YAML version
+                        ).permitAll()
+
+
+                        // ------------------------------------
+
+                        // 2. Admin only endpoints (CRUD operations on books)
+                        .requestMatchers("/books/add", "/books/edit/**", "/books/delete/**").hasRole("ADMIN")
+                        .requestMatchers("/magazines/add", "/magazines/edit/**", "/magazines/delete/**").hasRole("ADMIN")
+
+                        // 3. All other requests (view books, cart) require login
+                        .anyRequest().authenticated()
+                )
+                .formLogin((form) -> form
+                        .loginPage("/login")
+                        .defaultSuccessUrl("/books", true)
+                        .permitAll()
+                )
+                .logout((logout) -> logout
+                        .logoutUrl("/logout")
+                        .logoutSuccessUrl("/login?logout")
+                        .permitAll()
+                );
+
+        // Required for H2 Console to work with Spring Security (it uses frames)
+        http.headers(headers -> headers.frameOptions(frameOptions -> frameOptions.disable()));
+
+        // Disable CSRF specifically for H2 Console
+        http.csrf(csrf -> csrf.ignoringRequestMatchers("/h2-console/**","/api/rest/**"));
+
+        return http.build();
+    }
+
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
+
+    @Bean
+    public DaoAuthenticationProvider authenticationProvider() {
+        // FIX: Pass userDetailsService to the constructor
+        DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider(userDetailsService);
+        authProvider.setPasswordEncoder(passwordEncoder());
+        return authProvider;
+    }
+}
+```
+
+--- FILE: src/main/java/csd230/lab1/repositories/MagazineRepository.java ---
+```
+package csd230.lab1.repositories;
+
+import csd230.lab1.entities.MagazineEntity;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
+
+public interface MagazineRepository extends JpaRepository<MagazineEntity, Long> {
+    List<MagazineEntity> findByTitle(String title);
+
+    List<MagazineEntity> findByTitleLike(String title);
+}
+```
+
+--- FILE: src/main/java/csd230/lab1/repositories/ProductRepository.java ---
+```
+package csd230.lab1.repositories;
+
+import csd230.lab1.entities.ProductEntity;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface ProductRepository extends JpaRepository<ProductEntity, Long> {
+
+}
+```
+
+--- FILE: src/main/java/csd230/lab1/repositories/TicketRepository.java ---
+```
+package csd230.lab1.repositories;
+
+import csd230.lab1.entities.TicketEntity;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
+
+public interface TicketRepository extends JpaRepository<TicketEntity, Long> {
+    List<TicketEntity> findByDescription(String description);
+
+    List<TicketEntity> findByDescriptionLike(String description);
+}
+```
+
+--- FILE: src/main/java/csd230/lab1/repositories/PhoneRepository.java ---
+```
+package csd230.lab1.repositories;
+
+import csd230.lab1.entities.PhoneEntity;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
+
+public interface PhoneRepository extends JpaRepository<PhoneEntity, Long> {
+    List<PhoneEntity> findByBrand(String brand);
+}
+```
+
+--- FILE: src/main/java/csd230/lab1/repositories/LaptopRepository.java ---
+```
+package csd230.lab1.repositories;
+
+import csd230.lab1.entities.LaptopEntity;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
+
+public interface LaptopRepository extends JpaRepository<LaptopEntity, Long> {
+    List<LaptopEntity> findByBrand(String brand);
+}
+```
+
+--- FILE: src/main/java/csd230/lab1/repositories/CartRepository.java ---
+```
+package csd230.lab1.repositories;
+
+import csd230.lab1.entities.CartEntity;
+import csd230.lab1.entities.UserEntity;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface CartRepository extends JpaRepository<CartEntity, Long> {
+    CartEntity findByUser(UserEntity user);
+}
+```
+
+--- FILE: src/main/java/csd230/lab1/repositories/PublicationRepository.java ---
+```
+package csd230.lab1.repositories;
+
+import csd230.lab1.entities.PublicationEntity;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface PublicationRepository extends JpaRepository<PublicationEntity, Long> {
+}
+```
+
+--- FILE: src/main/java/csd230/lab1/repositories/BookRepository.java ---
+```
+package csd230.lab1.repositories;
+
+import csd230.lab1.entities.BookEntity;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+
+import java.util.List;
+
+public interface BookRepository extends JpaRepository<BookEntity, Long> {
+    // Required derived queries
+    List<BookEntity> findByIsbn(String isbn);
+
+    BookEntity findById(long id);
+
+    // Like query
+    List<BookEntity> findByTitleLike(String title);
+
+    // Custom @Query
+    @Query("""
+        SELECT b FROM BookEntity b
+        WHERE b.price BETWEEN :minPrice AND :maxPrice
+    """)
+    List<BookEntity> findBooksInPriceRange(double minPrice, double maxPrice);
+}
+```
+
+--- FILE: src/main/java/csd230/lab1/repositories/DiscMagRepository.java ---
+```
+package csd230.lab1.repositories;
+
+import csd230.lab1.entities.DiscMagEntity;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
+
+public interface DiscMagRepository extends JpaRepository<DiscMagEntity, Long> {
+    List<DiscMagEntity> findByHasDisc(boolean hasDisc);
+}
+```
+
+--- FILE: src/main/java/csd230/lab1/repositories/UserEntityRepository.java ---
+```
+package csd230.lab1.repositories;
+import csd230.lab1.entities.UserEntity;
+import org.springframework.data.jpa.repository.JpaRepository;
+public interface UserEntityRepository extends JpaRepository<UserEntity, Long> {
+    UserEntity findByUsername(String username);
+}
+
+
+```
+
+--- FILE: src/main/java/csd230/lab1/controllers/RegisterController.java ---
+```
+package csd230.lab1.controllers;
+import csd230.lab1.entities.UserEntity;
+import csd230.lab1.repositories.UserEntityRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PostMapping;
+@Controller
+public class RegisterController {
+    @Autowired
+    private UserEntityRepository userRepository;
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+    @GetMapping("/register")
+    public String showRegistrationForm(Model model) {
+        model.addAttribute("user", new UserEntity());
+        return "register";
+    }
+    @PostMapping("/register")
+    public String registerUser(@ModelAttribute UserEntity user) {
+        // 1. Encode the password! Do not save plain text.
+        user.setPassword(passwordEncoder.encode(user.getPassword()));
+
+        // 2. Set default role
+        user.setRole("USER");
+
+        // 3. Save to DB
+        userRepository.save(user);
+        // 4. Redirect to login
+        return "redirect:/login";
+    }
+}
+
+```
+
+--- FILE: src/main/java/csd230/lab1/controllers/CartController.java ---
+```
+package csd230.lab1.controllers;
+import csd230.lab1.entities.BookEntity;
+import csd230.lab1.entities.CartEntity;
+import csd230.lab1.entities.UserEntity;
+import csd230.lab1.repositories.*;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+
+import java.security.Principal;
+
+@Controller
+@RequestMapping("/cart")
+public class CartController {
+    @Autowired
+    private CartRepository cartRepository;
+    @Autowired
+    private BookRepository bookRepository;
+    @Autowired
+    private UserEntityRepository userRepository;
+
+    private CartEntity getCartForCurrentUser(Principal principal) {
+        // 1. Get username from security context
+        String username = principal.getName();
+        // 2. Find User in DB
+        UserEntity user = userRepository.findByUsername(username);
+
+        // 3. Find Cart for this User
+        CartEntity cart = cartRepository.findByUser(user);
+
+        // 4. If no cart exists, create one and link it to the user
+        if (cart == null) {
+            cart = new CartEntity();
+            cart.setUser(user);
+            cartRepository.save(cart);
+        }
+        return cart;
+    }
+
+    @GetMapping
+    public String viewCart(Model model, Principal principal) {
+        CartEntity cart = getCartForCurrentUser(principal);
+        model.addAttribute("cart", cart);
+        return "cartDetails";
+    }
+    @GetMapping("/add/{bookId}")
+    public String addToCart(@PathVariable Long bookId, Principal principal) {
+        CartEntity cart = getCartForCurrentUser(principal);
+        BookEntity book = bookRepository.findById(bookId).orElse(null);
+        if (book != null) {
+            cart.addProduct(book);
+            cartRepository.save(cart);
+        }
+        return "redirect:/books";
+    }
+    @GetMapping("/remove/{bookId}")
+    public String removeFromCart(@PathVariable Long bookId, Principal principal) {
+        CartEntity cart = getCartForCurrentUser(principal);
+        BookEntity book = bookRepository.findById(bookId).orElse(null);
+
+        if (book != null) {
+            cart.getProducts().remove(book);
+            cartRepository.save(cart);
+        }
+        return "redirect:/cart";
+    }
+}
+
+```
+
+--- FILE: src/main/java/csd230/lab1/controllers/exceptions/GlobalExceptionAdvice.java ---
+```
+package csd230.lab1.controllers.exceptions;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+
+@RestControllerAdvice
+public class GlobalExceptionAdvice{
+
+    // =========================
+    // BOOK
+    // =========================
+    @ExceptionHandler(BookNotFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public String handleBookNotFound(BookNotFoundException ex) {
+        return ex.getMessage();
+    }
+
+    // =========================
+    // MAGAZINE
+    // =========================
+    @ExceptionHandler(MagazineNotFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public String handleMagazineNotFound(MagazineNotFoundException ex) {
+        return ex.getMessage();
+    }
+
+    // =========================
+    // DISCMAG
+    // =========================
+    @ExceptionHandler(DiscMagNotFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public String handleDiscMagNotFound(DiscMagNotFoundException ex) {
+        return ex.getMessage();
+    }
+
+    // =========================
+    // TICKET
+    // =========================
+    @ExceptionHandler(TicketNotFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public String handleTicketNotFound(TicketNotFoundException ex) {
+        return ex.getMessage();
+    }
+
+    // =========================
+    // LAPTOP
+    // =========================
+    @ExceptionHandler(LaptopNotFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public String handleLaptopNotFound(LaptopNotFoundException ex) {
+        return ex.getMessage();
+    }
+
+    // =========================
+    // PHONE
+    // =========================
+    @ExceptionHandler(PhoneNotFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public String handlePhoneNotFound(PhoneNotFoundException ex) {
+        return ex.getMessage();
+    }
+}
+
+```
+
+--- FILE: src/main/java/csd230/lab1/controllers/exceptions/BookNotFoundException.java ---
+```
+package csd230.lab1.controllers.exceptions;
+public class BookNotFoundException extends RuntimeException {
+    public BookNotFoundException(Long id) {
+        super("Could not find book with ID: " + id);
+    }
+}
+```
+
+--- FILE: src/main/java/csd230/lab1/controllers/exceptions/MagazineNotFoundException.java ---
+```
+package csd230.lab1.controllers.exceptions;
+
+public class MagazineNotFoundException extends RuntimeException {
+
+    public MagazineNotFoundException(Long id) {
+        super("Magazine not found with id: " + id);
+    }
+}
+
+```
+
+--- FILE: src/main/java/csd230/lab1/controllers/exceptions/TicketNotFoundException.java ---
+```
+package csd230.lab1.controllers.exceptions;
+
+public class TicketNotFoundException extends RuntimeException {
+
+    public TicketNotFoundException(Long id) {
+        super("Ticket not found with id: " + id);
+    }
+}
+
+```
+
+--- FILE: src/main/java/csd230/lab1/controllers/exceptions/LaptopNotFoundException.java ---
+```
+package csd230.lab1.controllers.exceptions;
+
+public class LaptopNotFoundException extends RuntimeException {
+    public LaptopNotFoundException(Long id) {
+        super("Could not find laptop with id: " + id);
+    }
+}
+```
+
+--- FILE: src/main/java/csd230/lab1/controllers/exceptions/PhoneNotFoundException.java ---
+```
+package csd230.lab1.controllers.exceptions;
+
+public class PhoneNotFoundException extends RuntimeException {
+
+    public PhoneNotFoundException(Long id) {
+        super("Could not find phone with ID: " + id);
+    }
+}
+
+```
+
+--- FILE: src/main/java/csd230/lab1/controllers/exceptions/DiscMagNotFoundException.java ---
+```
+package csd230.lab1.controllers.exceptions;
+
+public class DiscMagNotFoundException extends RuntimeException {
+
+    public DiscMagNotFoundException(Long id) {
+        super("Disc Magazine not found with id: " + id);
+    }
+}
+
+```
+
+--- FILE: src/main/java/csd230/lab1/controllers/DiscMagRestController.java ---
+```
+package csd230.lab1.controllers;
+
+import csd230.lab1.controllers.exceptions.DiscMagNotFoundException;
+import csd230.lab1.entities.DiscMagEntity;
+import csd230.lab1.repositories.DiscMagRepository;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@Tag(name = "Disc Magazine REST API", description = "JSON API for managing disc magazines")
+@RestController
+@RequestMapping("/api/rest/discmagazines")
+@CrossOrigin(origins = "*")
+public class DiscMagRestController {
+
+    private final DiscMagRepository discMagRepository;
+
+    public DiscMagRestController(DiscMagRepository discMagRepository) {
+        this.discMagRepository = discMagRepository;
+    }
+
+
+    @Operation(summary = "Get all disc magazines")
+    @ApiResponse(responseCode = "200", description = "Successfully retrieved disc magazines")
+    @GetMapping
+    public List<DiscMagEntity> all() {
+        return discMagRepository.findAll();
+    }
+
+
+    @Operation(summary = "Get a disc magazine by ID")
+    @ApiResponse(responseCode = "200", description = "Disc magazine found")
+    @ApiResponse(responseCode = "404", description = "Disc magazine not found")
+    @GetMapping("/{id}")
+    public DiscMagEntity getOne(@PathVariable Long id) {
+        return discMagRepository.findById(id)
+                .orElseThrow(() -> new DiscMagNotFoundException(id));
+    }
+
+
+    @Operation(summary = "Create a new disc magazine")
+    @ApiResponse(responseCode = "200", description = "Disc magazine created successfully")
+    @PostMapping
+    public DiscMagEntity create(@RequestBody DiscMagEntity newDiscMag) {
+        return discMagRepository.save(newDiscMag);
+    }
+
+
+    @Operation(summary = "Update or replace a disc magazine")
+    @ApiResponse(responseCode = "200", description = "Disc magazine updated successfully")
+    @PutMapping("/{id}")
+    public DiscMagEntity replace(@RequestBody DiscMagEntity newDiscMag,
+                                 @PathVariable Long id) {
+
+        return discMagRepository.findById(id)
+                .map(existing -> {
+                    existing.setTitle(newDiscMag.getTitle());
+                    existing.setPrice(newDiscMag.getPrice());
+                    existing.setCopies(newDiscMag.getCopies());
+                    existing.setOrderQty(newDiscMag.getOrderQty());
+                    existing.setCurrentIssue(newDiscMag.getCurrentIssue());
+                    existing.setHasDisc(newDiscMag.isHasDisc());
+                    return discMagRepository.save(existing);
+                })
+                .orElseGet(() -> {
+                    newDiscMag.setId(id);
+                    return discMagRepository.save(newDiscMag);
+                });
+    }
+
+
+    @Operation(summary = "Delete a disc magazine")
+    @ApiResponse(responseCode = "200", description = "Disc magazine deleted successfully")
+    @DeleteMapping("/{id}")
+    public void delete(@PathVariable Long id) {
+        discMagRepository.deleteById(id);
+    }
+}
+
+```
+
+--- FILE: src/main/java/csd230/lab1/controllers/BookController.java ---
+```
+package csd230.lab1.controllers;
+import csd230.lab1.entities.BookEntity;
+import csd230.lab1.entities.CartEntity;
+import csd230.lab1.repositories.*;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.*;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
+@Tag(name = "Books", description = "Operations related to Book Management")
+@Controller
+@RequestMapping("/books")
+public class BookController {
+    @Autowired
+    private BookRepository bookRepository;
+    @Autowired
+    private CartRepository cartRepository;
+    @Operation(summary = "Get all books", description = "Returns the HTML view of the book list")
+    @ApiResponse(responseCode = "200", description = "Successfully retrieved list")
+    @GetMapping
+    public String getAllBooks(Model model) {
+        model.addAttribute("books", bookRepository.findAll());
+        return "bookList"; // Looks for bookList.html in templates
+    }
+    @GetMapping("/{id}")
+    public String getBookById(@PathVariable Long id, Model model) {
+        BookEntity book = bookRepository.findById(id).orElse(null);
+        model.addAttribute("book", book);
+        return "bookDetails";
+    }
+    @GetMapping("/add")
+    public String addBookForm(Model model) {
+        model.addAttribute("book", new BookEntity());
+        return "addBook";
+    }
+    @PostMapping("/add")
+    public String addBook(@ModelAttribute BookEntity book) {
+        bookRepository.save(book);
+        return "redirect:/books";
+    }
+    @GetMapping("/edit/{id}")
+    public String editBookForm(@PathVariable Long id, Model model) {
+        BookEntity book = bookRepository.findById(id).orElse(null);
+        model.addAttribute("book", book);
+        return "editBook";
+    }
+    @PostMapping("/edit/{id}")
+    public String editBook(@PathVariable Long id, @ModelAttribute BookEntity updatedBook) {
+        BookEntity existingBook = bookRepository.findById(id).orElse(null);
+        if (existingBook != null) {
+            existingBook.setAuthor(updatedBook.getAuthor());
+            existingBook.setTitle(updatedBook.getTitle());
+            existingBook.setPrice(updatedBook.getPrice());
+            existingBook.setCopies(updatedBook.getCopies());
+            bookRepository.save(existingBook);
+        }
+        return "redirect:/books";
+    }
+    @GetMapping("/delete/{id}")
+    public String deleteBook(@PathVariable Long id) {
+        BookEntity book = bookRepository.findById(id).orElse(null);
+        if (book != null) {
+            // Remove this book from any Carts that contain it before deleting
+            for (CartEntity cart : book.getCarts()) {
+                cart.getProducts().remove(book);
+                cartRepository.save(cart);
+            }
+            bookRepository.deleteById(id);
+        }
+        return "redirect:/books";
+    }
+}
+
+```
+
+--- FILE: src/main/java/csd230/lab1/controllers/MagazineRestController.java ---
+```
+package csd230.lab1.controllers;
+
+import csd230.lab1.controllers.exceptions.MagazineNotFoundException;
+import csd230.lab1.entities.MagazineEntity;
+import csd230.lab1.repositories.MagazineRepository;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@Tag(name = "Magazine REST API", description = "JSON API for managing magazines")
+@RestController
+@RequestMapping("/api/rest/magazines")
+@CrossOrigin(origins = "*")
+public class MagazineRestController {
+
+    private final MagazineRepository magazineRepository;
+
+    public MagazineRestController(MagazineRepository magazineRepository) {
+        this.magazineRepository = magazineRepository;
+    }
+
+
+    @Operation(summary = "Get all magazines as JSON")
+    @ApiResponse(responseCode = "200", description = "Successfully retrieved list")
+    @GetMapping
+    public List<MagazineEntity> all() {
+        return magazineRepository.findAll();
+    }
+
+
+    @Operation(summary = "Get a single magazine by ID")
+    @ApiResponse(responseCode = "200", description = "Magazine found")
+    @ApiResponse(responseCode = "404", description = "Magazine not found")
+    @GetMapping("/{id}")
+    public MagazineEntity getMagazine(@PathVariable Long id) {
+        return magazineRepository.findById(id)
+                .orElseThrow(() -> new MagazineNotFoundException(id));
+    }
+
+
+    @Operation(summary = "Create a new magazine")
+    @ApiResponse(responseCode = "200", description = "Magazine created successfully")
+    @PostMapping
+    public MagazineEntity newMagazine(@RequestBody MagazineEntity newMagazine) {
+        System.out.println("Received: " + newMagazine);
+        MagazineEntity saved = magazineRepository.save(newMagazine);
+        System.out.println("Saved: " + saved);
+        return saved;
+    }
+
+
+
+    @Operation(summary = "Update or replace a magazine")
+    @ApiResponse(responseCode = "200", description = "Magazine updated successfully")
+    @PutMapping("/{id}")
+    public MagazineEntity replaceMagazine(@RequestBody MagazineEntity newMagazine,
+                                          @PathVariable Long id) {
+
+        return magazineRepository.findById(id)
+                .map(magazine -> {
+                    magazine.setTitle(newMagazine.getTitle());
+                    magazine.setPrice(newMagazine.getPrice());
+                    magazine.setCopies(newMagazine.getCopies());
+                    magazine.setOrderQty(newMagazine.getOrderQty());
+                    magazine.setCurrentIssue(newMagazine.getCurrentIssue());
+                    return magazineRepository.save(magazine);
+                })
+                .orElseGet(() -> {
+                    newMagazine.setId(id);
+                    return magazineRepository.save(newMagazine);
+                });
+    }
+
+    @Operation(summary = "Delete a magazine")
+    @ApiResponse(responseCode = "200", description = "Magazine deleted successfully")
+    @DeleteMapping("/{id}")
+    public void deleteMagazine(@PathVariable Long id) {
+        magazineRepository.deleteById(id);
+    }
+}
+
+```
+
+--- FILE: src/main/java/csd230/lab1/controllers/PhoneRestController.java ---
+```
+package csd230.lab1.controllers;
+
+import csd230.lab1.entities.PhoneEntity;
+import csd230.lab1.repositories.PhoneRepository;
+import csd230.lab1.controllers.exceptions.PhoneNotFoundException;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@Tag(name = "Phone REST API", description = "JSON API for managing phones")
+@RestController
+@RequestMapping("/api/rest/phones")
+@CrossOrigin(origins = "*")
+public class PhoneRestController {
+
+    private final PhoneRepository repository;
+
+    public PhoneRestController(PhoneRepository repository) {
+        this.repository = repository;
+    }
+
+    @Operation(summary = "Get all phones")
+    @ApiResponse(responseCode = "200", description = "Successfully retrieved list of phones")
+    @GetMapping
+    public List<PhoneEntity> getAllPhones() {
+        return repository.findAll();
+    }
+
+    @Operation(summary = "Get a phone by ID")
+    @ApiResponse(responseCode = "200", description = "Phone found")
+    @ApiResponse(responseCode = "404", description = "Phone not found")
+    @GetMapping("/{id}")
+    public PhoneEntity getPhone(@PathVariable Long id) {
+        return repository.findById(id)
+                .orElseThrow(() -> new PhoneNotFoundException(id));
+    }
+
+    @Operation(summary = "Create a new phone")
+    @ApiResponse(responseCode = "200", description = "Phone successfully created")
+    @PostMapping
+    public PhoneEntity createPhone(@RequestBody PhoneEntity newPhone) {
+        return repository.save(newPhone);
+    }
+
+    @Operation(summary = "Update or replace a phone")
+    @ApiResponse(responseCode = "200", description = "Phone successfully updated")
+    @ApiResponse(responseCode = "404", description = "Phone not found")
+    @PutMapping("/{id}")
+    public PhoneEntity replacePhone(@RequestBody PhoneEntity newPhone, @PathVariable Long id) {
+        return repository.findById(id)
+                .map(phone -> {
+                    phone.setBrand(newPhone.getBrand());
+                    phone.setPrice(newPhone.getPrice());
+                    phone.setStorage(newPhone.getStorage());
+                    return repository.save(phone);
+                })
+                .orElseThrow(() -> new PhoneNotFoundException(id));
+    }
+
+    @Operation(summary = "Delete a phone by ID")
+    @ApiResponse(responseCode = "200", description = "Phone successfully deleted")
+    @ApiResponse(responseCode = "404", description = "Phone not found")
+    @DeleteMapping("/{id}")
+    public void deletePhone(@PathVariable Long id) {
+        if (!repository.existsById(id)) {
+            throw new PhoneNotFoundException(id);
+        }
+        repository.deleteById(id);
+    }
+}
+
+```
+
+--- FILE: src/main/java/csd230/lab1/controllers/BookRestController.java ---
+```
+package csd230.lab1.controllers;
+
+import csd230.lab1.controllers.exceptions.BookNotFoundException;
+import csd230.lab1.entities.BookEntity;
+import csd230.lab1.repositories.BookRepository;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@Tag(name = "Book REST API", description = "JSON API for managing books")
+@RestController
+@RequestMapping("/api/rest/books")
+@CrossOrigin(origins = "*")
+public class BookRestController {
+
+    private final BookRepository bookRepository;
+
+    public BookRestController(BookRepository bookRepository) {
+        this.bookRepository = bookRepository;
+    }
+
+    @Operation(summary = "Get all books as JSON")
+    @ApiResponse(responseCode = "200", description = "Successfully retrieved list of books")
+    @GetMapping
+    public List<BookEntity> all() {
+        return bookRepository.findAll();
+    }
+
+    @Operation(summary = "Get a single book by ID")
+    @ApiResponse(responseCode = "200", description = "Book found")
+    @ApiResponse(responseCode = "404", description = "Book not found")
+    @GetMapping("/{id}")
+    public BookEntity getBook(@PathVariable Long id) {
+        return bookRepository.findById(id)
+                .orElseThrow(() -> new BookNotFoundException(id));
+    }
+
+    @Operation(summary = "Create a new book")
+    @ApiResponse(responseCode = "200", description = "Book created successfully")
+    @PostMapping
+    public BookEntity newBook(@RequestBody BookEntity newBook) {
+        return bookRepository.save(newBook);
+    }
+
+    @Operation(summary = "Update or Replace a book")
+    @ApiResponse(responseCode = "200", description = "Book updated successfully")
+    @PutMapping("/{id}")
+    public BookEntity replaceBook(@RequestBody BookEntity newBook,
+                                  @PathVariable Long id) {
+
+        return bookRepository.findById(id)
+                .map(book -> {
+                    book.setAuthor(newBook.getAuthor());
+                    book.setTitle(newBook.getTitle());
+                    book.setPrice(newBook.getPrice());
+                    book.setCopies(newBook.getCopies());
+                    return bookRepository.save(book);
+                })
+                .orElseGet(() -> {
+                    newBook.setId(id);
+                    return bookRepository.save(newBook);
+                });
+    }
+
+    @Operation(summary = "Delete a book")
+    @ApiResponse(responseCode = "200", description = "Book deleted successfully")
+    @DeleteMapping("/{id}")
+    public void deleteBook(@PathVariable Long id) {
+        bookRepository.deleteById(id);
+    }
+}
+
+```
+
+--- FILE: src/main/java/csd230/lab1/controllers/LoginController.java ---
+```
+package csd230.lab1.controllers;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.GetMapping;
+@Controller
+public class LoginController {
+    @GetMapping("/login")
+    public String login() {
+        return "login";
+    }
+}
+
+```
+
+--- FILE: src/main/java/csd230/lab1/controllers/TicketRestController.java ---
+```
+package csd230.lab1.controllers;
+
+import csd230.lab1.controllers.exceptions.TicketNotFoundException;
+import csd230.lab1.entities.TicketEntity;
+import csd230.lab1.repositories.TicketRepository;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@Tag(name = "Ticket REST API", description = "JSON API for managing tickets")
+@RestController
+@RequestMapping("/api/rest/tickets")
+@CrossOrigin(origins = "*")
+public class TicketRestController {
+
+    private final TicketRepository ticketRepository;
+
+    public TicketRestController(TicketRepository ticketRepository) {
+        this.ticketRepository = ticketRepository;
+    }
+
+
+    @Operation(summary = "Get all tickets")
+    @ApiResponse(responseCode = "200", description = "Successfully retrieved tickets")
+    @GetMapping
+    public List<TicketEntity> all() {
+        return ticketRepository.findAll();
+    }
+
+
+    @Operation(summary = "Get a ticket by ID")
+    @ApiResponse(responseCode = "200", description = "Ticket found")
+    @ApiResponse(responseCode = "404", description = "Ticket not found")
+    @GetMapping("/{id}")
+    public TicketEntity getOne(@PathVariable Long id) {
+        return ticketRepository.findById(id)
+                .orElseThrow(() -> new TicketNotFoundException(id));
+    }
+
+
+    @Operation(summary = "Create a new ticket")
+    @ApiResponse(responseCode = "200", description = "Ticket created successfully")
+    @PostMapping
+    public TicketEntity create(@RequestBody TicketEntity newTicket) {
+        return ticketRepository.save(newTicket);
+    }
+
+
+    @Operation(summary = "Update or replace a ticket")
+    @ApiResponse(responseCode = "200", description = "Ticket updated successfully")
+    @PutMapping("/{id}")
+    public TicketEntity replace(@RequestBody TicketEntity newTicket,
+                                @PathVariable Long id) {
+
+        return ticketRepository.findById(id)
+                .map(existing -> {
+                    existing.setDescription(newTicket.getDescription());
+                    existing.setPrice(newTicket.getPrice());
+                    return ticketRepository.save(existing);
+                })
+                .orElseGet(() -> {
+                    newTicket.setId(id);
+                    return ticketRepository.save(newTicket);
+                });
+    }
+
+
+    @Operation(summary = "Delete a ticket")
+    @ApiResponse(responseCode = "200", description = "Ticket deleted successfully")
+    @DeleteMapping("/{id}")
+    public void delete(@PathVariable Long id) {
+        ticketRepository.deleteById(id);
+    }
+}
+
+```
+
+--- FILE: src/main/java/csd230/lab1/controllers/LaptopRestController.java ---
+```
+package csd230.lab1.controllers;
+
+import csd230.lab1.controllers.exceptions.LaptopNotFoundException;
+import csd230.lab1.entities.LaptopEntity;
+import csd230.lab1.repositories.LaptopRepository;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@Tag(name = "Laptop REST API", description = "JSON API for managing laptops")
+@RestController
+@RequestMapping("/api/rest/laptops")
+@CrossOrigin(origins = "*")
+public class LaptopRestController {
+
+    private final LaptopRepository laptopRepository;
+
+    public LaptopRestController(LaptopRepository laptopRepository) {
+        this.laptopRepository = laptopRepository;
+    }
+
+    @Operation(summary = "Get all laptops as JSON")
+    @ApiResponse(responseCode = "200", description = "Successfully retrieved list of laptops")
+    @GetMapping
+    public List<LaptopEntity> all() {
+        return laptopRepository.findAll();
+    }
+
+    @Operation(summary = "Get a single laptop by ID")
+    @ApiResponse(responseCode = "200", description = "Laptop found")
+    @ApiResponse(responseCode = "404", description = "Laptop not found")
+    @GetMapping("/{id}")
+    public LaptopEntity getLaptop(@PathVariable Long id) {
+        return laptopRepository.findById(id)
+                .orElseThrow(() -> new LaptopNotFoundException(id));
+    }
+
+    @Operation(summary = "Create a new laptop")
+    @ApiResponse(responseCode = "200", description = "Laptop created successfully")
+    @PostMapping
+    public LaptopEntity newLaptop(@RequestBody LaptopEntity newLaptop) {
+        return laptopRepository.save(newLaptop);
+    }
+
+    @Operation(summary = "Update or Replace a laptop")
+    @ApiResponse(responseCode = "200", description = "Laptop updated successfully")
+    @PutMapping("/{id}")
+    public LaptopEntity replaceLaptop(@RequestBody LaptopEntity newLaptop,
+                                      @PathVariable Long id) {
+
+        return laptopRepository.findById(id)
+                .map(laptop -> {
+                    // Update fields specific to Laptop
+                    laptop.setRamSize(newLaptop.getRamSize());
+
+                    // Update fields inherited from ElectronicDeviceEntity
+                    laptop.setBrand(newLaptop.getBrand());
+                    laptop.setPrice(newLaptop.getPrice());
+
+                    return laptopRepository.save(laptop);
+                })
+                .orElseGet(() -> {
+                    newLaptop.setId(id);
+                    return laptopRepository.save(newLaptop);
+                });
+    }
+
+    @Operation(summary = "Delete a laptop")
+    @ApiResponse(responseCode = "200", description = "Laptop deleted successfully")
+    @DeleteMapping("/{id}")
+    public void deleteLaptop(@PathVariable Long id) {
+        laptopRepository.deleteById(id);
+    }
+}
+```
+
+--- FILE: src/main/java/csd230/lab1/pojos/Phone.java ---
+```
+package csd230.lab1.pojos;
+
+import java.util.Objects;
+
+/**
+ * DTO for {@link csd230.lab1.entities.PhoneEntity}
+ */
+public class Phone extends ElectronicDevice {
+    private int storage;
+
+    public Phone() {}
+
+    public Phone(String brand, double price, int storage) {
+        super(brand, price);
+        this.storage = storage;
+    }
+
+    public int getStorage() { return storage; }
+    public void setStorage(int storage) { this.storage = storage; }
+
+    @Override
+    public void initialize() {
+        System.out.println("Initializing Phone:");
+        super.initialize();
+        this.storage = getInput(this.storage);
+    }
+
+    @Override
+    public void edit() {
+        System.out.println("Editing Phone:");
+        super.edit();
+        this.storage = getInput(this.storage);
+    }
+
+    @Override
+    public String toString() {
+        return "Phone{" +
+                "productId='" + getProductId() + '\'' +
+                ", brand='" + getBrand() + '\'' +
+                ", price=" + getPrice() +
+                ", storage=" + storage +
+                '}';
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Phone)) return false;
+        if (!super.equals(o)) return false;
+        Phone phone = (Phone) o;
+        return storage == phone.storage;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(super.hashCode(), storage);
+    }
+
+    @Override
+    public void sellItem() {
+        System.out.println("Sold Phone: " + getBrand() + " with " + storage + "GB storage for $" + getPrice());
+    }
+}
+
+```
+
+--- FILE: src/main/java/csd230/lab1/pojos/Laptop.java ---
+```
+package csd230.lab1.pojos;
+
+import java.util.Objects;
+
+/**
+ * DTO for {@link csd230.lab1.entities.LaptopEntity}
+ */
+public class Laptop extends ElectronicDevice {
+    private int ramSize;
+
+    public Laptop() {}
+
+    public Laptop(String brand, double price, int ramSize) {
+        super(brand, price);
+        this.ramSize = ramSize;
+    }
+
+    public int getRamSize() { return ramSize; }
+    public void setRamSize(int ramSize) { this.ramSize = ramSize; }
+
+    @Override
+    public void initialize() {
+        System.out.println("Initializing Laptop:");
+        super.initialize();
+        this.ramSize = getInput(this.ramSize);
+    }
+
+    @Override
+    public void edit() {
+        System.out.println("Editing Laptop:");
+        super.edit();
+        this.ramSize = getInput(this.ramSize);
+    }
+
+    @Override
+    public String toString() {
+        return "Laptop{" +
+                "productId='" + getProductId() + '\'' +
+                ", brand='" + getBrand() + '\'' +
+                ", price=" + getPrice() +
+                ", ramSize=" + ramSize +
+                '}';
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Laptop)) return false;
+        if (!super.equals(o)) return false;
+        Laptop laptop = (Laptop) o;
+        return ramSize == laptop.ramSize;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(super.hashCode(), ramSize);
+    }
+
+    @Override
+    public void sellItem() {
+        System.out.println("Sold Laptop: " + getBrand() + " with " + ramSize + "GB RAM for $" + getPrice());
+    }
+}
+
+```
+
+--- FILE: src/main/java/csd230/lab1/pojos/Product.java ---
+```
+package csd230.lab1.pojos;
+
+import java.io.Serializable;
+
+// Marked abstract because it implements SaleableItem but doesn't implement getPrice()
+// (Price is defined in children: Ticket and Publication)
+public abstract class Product extends Editable implements SaleableItem, Serializable {
+    private String productId;
+
+    public String getProductId() {
+        return productId;
+    }
+
+    public void setProductId(String productId) {
+        this.productId = productId;
+    }
+}
+
+```
+
+--- FILE: src/main/java/csd230/lab1/pojos/Publication.java ---
+```
+package csd230.lab1.pojos;
+
+import java.util.Objects;
+
+public abstract class Publication extends Product {
+    private String title = "";
+    private double price = 0.0;
+    private int copies = 0;
+
+    public Publication() {
+    }
+
+    public Publication(String title, double price, int copies) {
+        this.title = title;
+        this.price = price;
+        this.copies = copies;
+    }
+
+    @Override
+    public void initialize() {
+        System.out.println("Enter Title:");
+        this.title = getInput("Available Title"); // "Available Title" is default if empty
+    }
+
+    // Helper used by subclasses during initialize
+    protected void initPriceCopies() {
+        System.out.println("Enter copies:");
+        this.copies = getInput(0);
+
+        System.out.println("Enter price:");
+        this.price = getInput(0.0);
+    }
+
+    @Override
+    public void edit() {
+        System.out.println("Edit Title [" + this.title + "]:");
+        this.title = getInput(this.title);
+
+        System.out.println("Edit Price [" + this.price + "]:");
+        this.price = getInput(this.price);
+
+        System.out.println("Edit Copies [" + this.copies + "]:");
+        this.copies = getInput(this.copies);
+    }
+
+    @Override
+    public double getPrice() {
+        return price;
+    }
+
+    public void setPrice(double price) {
+        this.price = price;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
+    public int getCopies() {
+        return copies;
+    }
+
+    public void setCopies(int copies) {
+        this.copies = copies;
+    }
+
+    @Override
+    public String toString() {
+        return "Publication{title='" + title + "', price=" + price + ", copies=" + copies + "}";
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Publication)) return false;
+        Publication that = (Publication) o;
+        return Double.compare(that.price, price) == 0 &&
+                copies == that.copies &&
+                Objects.equals(title, that.title);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(title, price, copies);
+    }
+}
+
+```
+
+--- FILE: src/main/java/csd230/lab1/pojos/CartItem.java ---
+```
+package csd230.lab1.pojos;
+
+import java.io.Serializable;
+import java.util.Objects;
+
+
+public abstract class CartItem implements Serializable, SaleableItem {
+    private double price;
+    private int quantity;
+    private String description;
+    private Cart cart;
+
+    public CartItem() {
+    }
+
+    public CartItem(double price, int quantity, String description, Cart cart) {
+        this.price = price;
+        this.quantity = quantity;
+        this.description = description;
+        this.cart = cart;
+        cart.addItem(this);
+    }
+
+    @Override
+    public String toString() {
+        return "CartItem{" +
+                "price=" + price +
+                ", quantity=" + quantity +
+                ", description='" + description + '\'' +
+                ", cart=" + cart +
+                '}';
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof CartItem cartItem)) return false;
+        return Double.compare(getPrice(), cartItem.getPrice()) == 0 && getQuantity() == cartItem.getQuantity() && Objects.equals(getDescription(), cartItem.getDescription()) && Objects.equals(getCart(), cartItem.getCart());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(getPrice(), getQuantity(), getDescription(), getCart());
+    }
+
+    public double getPrice() {
+        return price;
+    }
+
+    public void setPrice(double price) {
+        this.price = price;
+    }
+
+    public int getQuantity() {
+        return quantity;
+    }
+
+    public void setQuantity(int quantity) {
+        this.quantity = quantity;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public Cart getCart() {
+        return cart;
+    }
+
+    public void setCart(Cart cart) {
+        this.cart = cart;
+    }
+}
+
+```
+
+--- FILE: src/main/java/csd230/lab1/pojos/Book.java ---
+```
+package csd230.lab1.pojos;
+
+import java.util.Objects;
+
+public class Book extends Publication {
+    private String author = "";
+
+    public Book() {
+        super();
+    }
+
+    public Book(String author) {
+        this.author = author;
+    }
+
+    public Book(String author, String title, double price, int copies) {
+        super(title, price, copies);
+        this.author = author;
+    }
+
+    @Override
+    public void initialize() {
+        // 1. Initialize Parent (Title)
+        super.initialize();
+
+        // 2. Initialize Self (Author)
+        System.out.println("Enter Author:");
+        this.author = getInput("Unknown Author");
+
+        // 3. Initialize Parent (Copies/Price)
+        super.initPriceCopies();
+    }
+
+    @Override
+    public void edit() {
+        // 1. Edit Parent fields (Title, Price, Copies)
+        super.edit();
+
+        // 2. Edit Self fields
+        System.out.println("Edit Author [" + this.author + "]:");
+        this.author = getInput(this.author);
+    }
+
+    @Override
+    public void sellItem() {
+        System.out.println("Selling Book: " + getTitle() + " by " + author);
+        setCopies(getCopies() - 1);
+    }
+
+    public String getAuthor() {
+        return author;
+    }
+
+    public void setAuthor(String author) {
+        this.author = author;
+    }
+
+    @Override
+    public String toString() {
+        return "Book{author='" + author + "', " + super.toString() + "}";
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Book)) return false;
+        if (!super.equals(o)) return false;
+        Book book = (Book) o;
+        return Objects.equals(author, book.author);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(super.hashCode(), author);
+    }
+}
+
+```
+
+--- FILE: src/main/java/csd230/lab1/pojos/Ticket.java ---
+```
+package csd230.lab1.pojos;
+
+public class Ticket extends Product {
+    public String description = "";
+    public double price = 0.0;
+
+    @Override
+    public void sellItem() {
+        System.out.println("Selling Ticket: " + description + " for " + price);
+    }
+
+    @Override
+    public double getPrice() {
+        return price;
+    }
+
+    @Override
+    public void initialize() {
+        System.out.println("Enter Description:");
+        this.description = getInput("Ticket");
+
+        System.out.println("Enter Price:");
+        this.price = getInput(0.0);
+    }
+
+    @Override
+    public void edit() {
+        System.out.println("Edit Description [" + this.description + "]:");
+        this.description = getInput(this.description);
+
+        System.out.println("Edit Price [" + this.price + "]:");
+        this.price = getInput(this.price);
+    }
+
+    @Override
+    public String toString() {
+        return "Ticket{desc='" + description + "', price=" + price + "}";
+    }
+}
+
+```
+
+--- FILE: src/main/java/csd230/lab1/pojos/Editable.java ---
+```
+package csd230.lab1.pojos;
+
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
+import java.io.Serializable;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.util.Date;
+import java.util.Locale;
+import java.util.Scanner;
+
+/**
+ * @author fcarella
+ */
+
+
+public abstract class Editable implements Serializable, SaleableItem {
+//    private Long id;
+
+
+    public Scanner input = new Scanner(System.in);
+
+    public abstract void edit();
+    public abstract void initialize();
+    // setInput, setOutput are used when unit testing
+    // see https://stackoverflow.com/questions/1647907/junit-how-to-simulate-system-in-testing
+    public void setSystemInput(ByteArrayInputStream testIn){
+        System.setIn(testIn);
+        input=new Scanner(System.in);
+    }
+    public void setSystemOutput(ByteArrayOutputStream testOut){
+        System.setOut(new PrintStream(testOut));
+    }
+
+//    public Long getId() {
+//        return id;
+//    }
+//
+//    public void setId(Long id) {
+//        this.id = id;
+//    }
+
+
+    public String getInput(String s) {
+        String ss = input.nextLine();
+        if (ss.trim().isEmpty()) {
+            return s;
+        }
+        Scanner in2 = new Scanner(ss);
+        return in2.nextLine();
+    }
+
+    public int getInput(int i) {
+        String s = input.nextLine();
+        if (s.trim().isEmpty()) {
+            return i;
+        }
+        Scanner in2 = new Scanner(s);
+        return in2.nextInt();
+    }
+
+    public double getInput(double i) {
+        String s = input.nextLine();
+        if (s.trim().isEmpty()) {
+            return i;
+        }
+        Scanner in2 = new Scanner(s);
+        return in2.nextDouble();
+    }
+    public boolean getInput(boolean b) {
+        String s = input.nextLine();
+        if (s.trim().isEmpty()) {
+            return b;
+        }
+        Scanner in2 = new Scanner(s);
+        return in2.nextBoolean();
+    }
+
+    public Date getInput(Date date) {
+        String s = input.nextLine();
+        if (s.trim().isEmpty()) {
+            return date;
+        }
+        Scanner in2 = new Scanner(s);
+//        String dateInString = "7-Jun-2013";
+        String dateInString = in2.nextLine();
+        // see https://www.baeldung.com/java-string-to-date
+        SimpleDateFormat formatter = new SimpleDateFormat("dd-MMM-yyyy", Locale.ENGLISH);
+        Date d;
+        try {
+            d = formatter.parse(dateInString);
+        } catch (ParseException e) {
+            throw new RuntimeException(e);
+        }
+        return d;
+    }
+    public LocalDate getInput(LocalDate date) {
+        String s = input.nextLine();
+        if (s.trim().isEmpty()) {
+            return date;
+        }
+        Scanner in2 = new Scanner(s);
+//        String dateInString = "7-Jun-2013";
+        String dateInString = in2.nextLine();
+        // see https://www.baeldung.com/java-string-to-date
+//        SimpleDateFormat formatter = new SimpleDateFormat("dd-MMM-yyyy", Locale.ENGLISH);
+        LocalDate d;
+        try {
+            d = LocalDate.parse(s, DateTimeFormatter.ofPattern("dd-MMM-yyyy"));
+        } catch (DateTimeParseException e) {
+            throw e;
+        }
+        return d;
+    }
+
+    @Override
+    public String toString() {
+        return "Editable{" +
+//                "id=" + id +
+               '}';
+    }
+}
+```
+
+--- FILE: src/main/java/csd230/lab1/pojos/DiscMag.java ---
+```
+package csd230.lab1.pojos;
+
+import java.util.Date;
+
+public class DiscMag extends Magazine {
+    private boolean hasDisc;
+
+    public DiscMag() {
+    }
+
+    public DiscMag(boolean hasDisc, int orderQty, Date currentIssue, String title, double price, int copies) {
+        super(orderQty, currentIssue, title, price, copies);
+        this.hasDisc = hasDisc;
+    }
+
+    @Override
+    public void initialize() {
+        super.initialize(); // Title, Qty, Date, Copies, Price
+
+        System.out.println("Has Disc? (true/false):");
+        this.hasDisc = getInput(false);
+    }
+
+    @Override
+    public void edit() {
+        super.edit(); // Title, Price, Copies, OrderQty, Date
+
+        System.out.println("Edit Has Disc [" + this.hasDisc + "]:");
+        this.hasDisc = getInput(this.hasDisc);
+    }
+
+    @Override
+    public void sellItem() {
+        System.out.println("Selling Disc Magazine (Disc: " + hasDisc + ")");
+        setCopies(getCopies() - 1);
+    }
+
+    public boolean isHasDisc() { return hasDisc; }
+    public void setHasDisc(boolean h) { this.hasDisc = h; }
+
+    @Override
+    public String toString() {
+        return "DiscMag{hasDisc=" + hasDisc + ", " + super.toString() + "}";
+    }
+}
+
+```
+
+--- FILE: src/main/java/csd230/lab1/pojos/Cart.java ---
+```
+package csd230.lab1.pojos;
+
+import java.util.List;
+import java.util.Objects;
+/**
+ * DTO for {@link csd230.lab1.entities.CartEntity}
+ */
+public class Cart {
+    private List<CartItem> items;
+
+    public Cart() {
+    }
+
+    public Cart(List<CartItem> items) {
+        this.items = items;
+    }
+
+    public void addItem(CartItem item) {
+        items.add(item);
+    }
+
+    public List<CartItem> getItems() {
+        return items;
+    }
+
+    public void setItems(List<CartItem> items) {
+        this.items = items;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Cart cart)) return false;
+        return Objects.equals(getItems(), cart.getItems());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(getItems());
+    }
+
+    @Override
+    public String toString() {
+        return "Cart{" +
+                "items=" + items +
+                '}';
+    }
+}
+
+```
+
+--- FILE: src/main/java/csd230/lab1/pojos/ElectronicDevice.java ---
+```
+package csd230.lab1.pojos;
+
+import java.util.Objects;
+
+/**
+ * DTO for {@link csd230.lab1.entities.ElectronicDeviceEntity}
+ */
+public abstract class ElectronicDevice extends Product {
+    private String brand;
+    private double price;
+
+    public ElectronicDevice() {}
+
+    public ElectronicDevice(String brand, double price) {
+        super();
+        this.brand = brand;
+        this.price = price;
+    }
+
+    public String getBrand() { return brand; }
+    public void setBrand(String brand) { this.brand = brand; }
+
+    public double getPrice() { return price; }
+    public void setPrice(double price) { this.price = price; }
+
+    @Override
+    public void initialize() {
+        this.brand = getInput("Enter brand: ");
+        this.price = getInput(0.0);
+    }
+
+    @Override
+    public void edit() {
+        System.out.println("Editing Electronic Device:");
+        this.brand = getInput("Edit brand [" + this.brand + "]: ");
+        this.price = getInput(this.price);
+    }
+
+    @Override
+    public String toString() {
+        return "ElectronicDevice{" +
+                "productId='" + getProductId() + '\'' +
+                ", brand='" + brand + '\'' +
+                ", price=" + price +
+                '}';
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof ElectronicDevice)) return false;
+        ElectronicDevice that = (ElectronicDevice) o;
+        return Double.compare(that.price, price) == 0 &&
+                Objects.equals(brand, that.brand);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(brand, price);
+    }
+}
+```
+
+--- FILE: src/main/java/csd230/lab1/pojos/SaleableItem.java ---
+```
+package csd230.lab1.pojos;
+
+public interface SaleableItem {
+    void sellItem();
+    double getPrice();
+}
+
+```
+
+--- FILE: src/main/java/csd230/lab1/pojos/CashTill.java ---
+```
+package csd230.lab1.pojos;
+
+/**
+ * DTO for {@link CashTillEntity}
+ */
+public class CashTill {
+    private double runningTotal;
+
+    public CashTill() {
+        this.runningTotal = 0.0;
+    }
+
+    public void showTotal() {
+        System.out.println("Current Cash Till Total: $" + runningTotal);
+    }
+
+    public void sellItem(SaleableItem item) {
+        item.sellItem();
+        runningTotal += item.getPrice();
+        System.out.println("Added $" + item.getPrice() + " to till.");
+    }
+
+    public double getRunningTotal() {
+        return runningTotal;
+    }
+}
+
+```
+
+--- FILE: src/main/java/csd230/lab1/pojos/Magazine.java ---
+```
+package csd230.lab1.pojos;
+
+import java.util.Date;
+
+public class Magazine extends Publication {
+    private int orderQty = 0;
+    private Date currentIssue = new Date();
+
+    public Magazine() {
+    }
+
+    public Magazine(int orderQty, Date currentIssue, String title, double price, int copies) {
+        super(title, price, copies);
+        this.orderQty = orderQty;
+        this.currentIssue = currentIssue;
+    }
+
+    @Override
+    public void initialize() {
+        super.initialize(); // Title
+
+        System.out.println("Enter Order Qty:");
+        this.orderQty = getInput(0);
+
+        System.out.println("Enter Current Issue Date (dd-MMM-yyyy):");
+        this.currentIssue = getInput(new Date());
+
+        super.initPriceCopies(); // Copies, Price
+    }
+
+    @Override
+    public void edit() {
+        super.edit(); // Title, Price, Copies
+
+        System.out.println("Edit Order Qty [" + this.orderQty + "]:");
+        this.orderQty = getInput(this.orderQty);
+
+        System.out.println("Edit Issue Date [" + this.currentIssue + "]:");
+        this.currentIssue = getInput(this.currentIssue);
+    }
+
+    @Override
+    public void sellItem() {
+        System.out.println("Selling Magazine: " + getTitle());
+        setCopies(getCopies() - 1);
+    }
+
+    public int getOrderQty() { return orderQty; }
+    public void setOrderQty(int o) { this.orderQty = o; }
+    public Date getCurrentIssue() { return currentIssue; }
+    public void setCurrentIssue(Date d) { this.currentIssue = d; }
+
+    @Override
+    public String toString() {
+        return "Magazine{orderQty=" + orderQty + ", issue=" + currentIssue + ", " + super.toString() + "}";
+    }
+}
+
+```
+
+--- FILE: src/main/java/csd230/lab1/services/CustomUserDetailsService.java ---
+```
+package csd230.lab1.services;
+import csd230.lab1.entities.UserEntity;
+import csd230.lab1.repositories.UserEntityRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.userdetails.User;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.stereotype.Service;
+@Service
+public class CustomUserDetailsService implements UserDetailsService {
+    @Autowired
+    private UserEntityRepository userRepository;
+    @Override
+    public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
+        UserEntity user = userRepository.findByUsername(username);
+        if (user == null) {
+            throw new UsernameNotFoundException("User not found");
+        }
+
+        // Convert our UserEntity to Spring Security's UserDetails
+        return User.builder()
+                .username(user.getUsername())
+                .password(user.getPassword())
+                .roles(user.getRole())
+                .build();
+    }
+}
+
+```
+
+--- FILE: src/main/java/csd230/lab1/entities/ProductEntity.java ---
+```
+package csd230.lab1.entities;
+
+import csd230.lab1.pojos.SaleableItem;
+import jakarta.persistence.*;
+
+import java.io.Serializable;
+
+import csd230.lab1.pojos.SaleableItem;
+import jakarta.persistence.*;
+
+import java.io.Serializable;
+import java.util.HashSet;
+import java.util.Objects;
+import java.util.Set;
+
+@Entity
+@Table(name = "products")
+@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
+@DiscriminatorColumn(name = "product_type", discriminatorType = DiscriminatorType.STRING)
+public abstract class ProductEntity implements Serializable, SaleableItem {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToMany(mappedBy = "products")
+    private Set<CartEntity> carts = new HashSet<>();
+
+    public Set<CartEntity> getCarts() {
+        return carts;
+    }
+
+    public void setCarts(Set<CartEntity> carts) {
+        this.carts = carts;
+    }
+    // This allows Thymeleaf to access "${product.productType}" safely
+    public String getProductType() {
+        return this.getClass().getSimpleName();
+    }
+
+
+
+
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+
+
+    @Override
+    public String toString() {
+        return "ProductEntity{" +
+                "id=" + id +
+                "} : "+super.toString();
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof ProductEntity)) return false;
+        ProductEntity that = (ProductEntity) o;
+        return id != null && id.equals(that.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return getClass().hashCode();
+    }
+
+}
+
+```
+
+--- FILE: src/main/java/csd230/lab1/entities/ElectronicDeviceEntity.java ---
+```
+package csd230.lab1.entities;
+
+import jakarta.persistence.Entity;
+
+
+import java.util.Objects;
+
+@Entity
+public abstract class ElectronicDeviceEntity extends ProductEntity {
+
+    private String brand;
+    private double price;
+
+    public ElectronicDeviceEntity() {}
+
+    public ElectronicDeviceEntity(String brand, double price) {
+        super();
+        this.brand = brand;
+        this.price = price;
+    }
+
+    public String getBrand() { return brand; }
+    public void setBrand(String brand) { this.brand = brand; }
+
+    public double getPrice() { return price; }
+    public void setPrice(double price) { this.price = price; }
+
+    @Override
+    public String toString() {
+        return "ElectronicDevice{" +
+                "id=" + getId() +
+                ", brand='" + brand + '\'' +
+                ", price=" + price +
+                '}';
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof ElectronicDeviceEntity that)) return false;
+        return Double.compare(price, that.price) == 0 && Objects.equals(brand, that.brand);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(brand, price);
+    }
+}
+
+```
+
+--- FILE: src/main/java/csd230/lab1/entities/LaptopEntity.java ---
+```
+package csd230.lab1.entities;
+
+import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.Entity;
+
+import java.util.Objects;
+
+@Entity
+@DiscriminatorValue("LAPTOP")
+public class LaptopEntity extends ElectronicDeviceEntity {
+
+    private int ramSize;
+
+    public LaptopEntity() {}
+
+    public LaptopEntity(String brand, double price, int ramSize) {
+        super(brand, price);
+        this.ramSize = ramSize;
+    }
+
+    public int getRamSize() { return ramSize; }
+    public void setRamSize(int ramSize) { this.ramSize = ramSize; }
+
+    @Override
+    public String toString() {
+        return "Laptop{" +
+                "id=" + getId() +
+                ", brand='" + getBrand() + '\'' +
+                ", price=" + getPrice() +
+                ", ramSize=" + ramSize +
+                '}';
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof LaptopEntity that)) return false;
+        if (!super.equals(o)) return false;
+        return ramSize == that.ramSize;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(super.hashCode(), ramSize);
+    }
+
+    @Override
+    public void sellItem() {
+        System.out.println("Sold Laptop: Brand=" + getBrand() + ", RAM=" + ramSize + "GB, Price=" + getPrice());
+    }
+}
+
+```
+
+--- FILE: src/main/java/csd230/lab1/entities/PublicationEntity.java ---
+```
+package csd230.lab1.entities;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.MappedSuperclass;
+
+import java.util.Objects;
+
+
+@MappedSuperclass
+public abstract class PublicationEntity extends ProductEntity {
+    private String title;
+    @Column(name = "pub_price") private double price;
+    private int copies;
+    public PublicationEntity() {}
+    public PublicationEntity(String t, double p, int c) { this.title = t; this.price = p; this.copies = c; }
+
+    @Override public void sellItem() {
+        if (copies > 0) { copies--; System.out.println("Sold '" + title + "'. Remaining copies: " + copies); }
+        else { System.out.println("Cannot sell '" + title + "'. Out of stock."); }
+    }
+    @Override public double getPrice() { return price; }
+
+    public String getTitle() { return title; }
+    public void setTitle(String t) { this.title = t; }
+    public void setPrice(double p) { this.price = p; }
+    public int getCopies() { return copies; }
+    public void setCopies(int c) { this.copies = c; }
+    @Override public String toString() { return "Pub{title='" + title + "', price=" + price + ", copies=" + copies + "}"; }
+}
+
+```
+
+--- FILE: src/main/java/csd230/lab1/entities/CartEntity.java ---
+```
+package csd230.lab1.entities;
+
+import jakarta.persistence.*;
+
+import jakarta.persistence.*;
+
+import java.util.LinkedHashSet;
+import java.util.Objects;
+import java.util.Set;
+
+@Entity
+@Table(name = "cart_entity")
+public class CartEntity {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id", nullable = false)
+    private Long id;
+    // linkedhashset for NO duplicate items
+    @ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    @JoinTable(
+            name = "cart_products",
+            joinColumns = @JoinColumn(name = "cart_id"),
+            inverseJoinColumns = @JoinColumn(name = "product_id")
+    )
+    private Set<ProductEntity> products = new LinkedHashSet<>();
+
+    @OneToOne
+    @JoinColumn(name = "user_id")
+    private UserEntity user;
+    // ... Getters and Setters for user ...
+    public UserEntity getUser() { return user; }
+    public void setUser(UserEntity user) { this.user = user; }
+
+
+    public CartEntity() {}
+    public void addProduct(ProductEntity product) {
+        this.products.add(product);
+        product.getCarts().add(this); // Maintain the link on both sides
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public Set<ProductEntity> getProducts() {
+        return products;
+    }
+
+    public void setProducts(Set<ProductEntity> products) {
+        this.products = products;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    @Override
+    public String toString() {
+        return "CartEntity{" +
+                "id=" + id +
+                ", products=" + products +
+                '}';
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof CartEntity)) return false;
+        CartEntity that = (CartEntity) o;
+        return id != null && id.equals(that.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return getClass().hashCode();
+    }
+}
+
+```
+
+--- FILE: src/main/java/csd230/lab1/entities/UserEntity.java ---
+```
+package csd230.lab1.entities;
+import jakarta.persistence.*;
+@Entity
+@Table(name = "users")
+public class UserEntity {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    @Column(unique = true, nullable = false)
+    private String username;
+    @Column(nullable = false)
+    private String password;
+    private String role; // e.g., "ADMIN", "USER"
+    // Constructors
+    public UserEntity() {}
+    public UserEntity(String username, String password, String role) {
+        this.username = username;
+        this.password = password;
+        this.role = role;
+    }
+    // Getters and Setters
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+    public String getUsername() { return username; }
+    public void setUsername(String username) { this.username = username; }
+    public String getPassword() { return password; }
+    public void setPassword(String password) { this.password = password; }
+    public String getRole() { return role; }
+    public void setRole(String role) { this.role = role; }
+}
+
+```
+
+--- FILE: src/main/java/csd230/lab1/entities/BookEntity.java ---
+```
+package csd230.lab1.entities;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.Entity;
+@Entity @DiscriminatorValue("BOOK")
+public class BookEntity extends PublicationEntity {
+    @Column(unique = true)
+    private String isbn;
+    private String author;
+
+    public BookEntity() {}
+    public BookEntity(String t, double p, int c, String a) { super(t, p, c); this.author = a; }
+    public BookEntity(String title, double price, int copies, String isbn, String author) {
+        super(title, price, copies);
+        this.isbn = isbn;
+        this.author = author;
+    }
+
+    public String getAuthor() { return author; }
+    public void setAuthor(String a) { this.author = a; }
+    public String getIsbn() { return isbn; }
+    public void setIsbn(String isbn) { this.isbn = isbn; }
+
+    @Override
+    public String toString() {
+        return "BookEntity{" +
+                "id=" + getId() +
+                ", title='" + getTitle() + '\'' +
+                ", author='" + author + '\'' +
+                ", isbn='" + isbn + '\'' +
+                ", pubPrice=" + getPrice() +
+                ", copies=" + getCopies() +
+                '}';
+    }
+
+
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof BookEntity)) return false;
+        BookEntity that = (BookEntity) o;
+        return getId() != null && getId().equals(that.getId());
+    }
+
+    @Override
+    public int hashCode() {
+        return getClass().hashCode();
+    }
+
+}
+
+```
+
+--- FILE: src/main/java/csd230/lab1/entities/DiscMagEntity.java ---
+```
+package csd230.lab1.entities;
+
+import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.Entity;
+
+import java.time.LocalDateTime;
+import java.util.Objects;
+
+@Entity @DiscriminatorValue("DISCMAG")
+public class DiscMagEntity extends MagazineEntity {
+    private boolean hasDisc;
+    public DiscMagEntity() {}
+    public DiscMagEntity(String t, double p, int c, int o, LocalDateTime d, boolean h) { super(t, p, c, o, d); this.hasDisc = h; }
+    public boolean isHasDisc() { return hasDisc; }
+    public void setHasDisc(boolean h) { this.hasDisc = h; }
+    @Override public String toString() { return "DiscMag{disc=" + hasDisc + ", " + super.toString() + "}"; }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof DiscMagEntity)) return false;
+        DiscMagEntity that = (DiscMagEntity) o;
+        return getId() != null && getId().equals(that.getId());
+    }
+
+    @Override
+    public int hashCode() {
+        return getClass().hashCode();
+    }
+
+}
+
+```
+
+--- FILE: src/main/java/csd230/lab1/entities/PhoneEntity.java ---
+```
+package csd230.lab1.entities;
+
+import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.Entity;
+
+import java.util.Objects;
+
+@Entity
+@DiscriminatorValue("PHONE")
+public class PhoneEntity extends ElectronicDeviceEntity {
+
+    private int storage; // GB
+
+    public PhoneEntity() {}
+
+    public PhoneEntity(String brand, double price, int storage) {
+        super(brand, price);
+        this.storage = storage;
+    }
+
+    public int getStorage() { return storage; }
+    public void setStorage(int storage) { this.storage = storage; }
+
+    @Override
+    public String toString() {
+        return "Phone{" +
+                "id=" + getId() +
+                ", brand='" + getBrand() + '\'' +
+                ", price=" + getPrice() +
+                ", storage=" + storage +
+                '}';
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof PhoneEntity that)) return false;
+        if (!super.equals(o)) return false;
+        return storage == that.storage;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(super.hashCode(), storage);
+    }
+
+    @Override
+    public void sellItem() {
+        System.out.println("Sold Phone: Brand=" + getBrand() + ", Storage=" + storage + "GB, Price=" + getPrice());
+    }
+
+}
+
+```
+
+--- FILE: src/main/java/csd230/lab1/entities/MagazineEntity.java ---
+```
+package csd230.lab1.entities;
+
+import com.fasterxml.jackson.annotation.JsonFormat;
+import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Temporal;
+import jakarta.persistence.TemporalType;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.Date;
+import java.util.Objects;
+
+@Entity
+@DiscriminatorValue("MAGAZINE")
+public class MagazineEntity extends PublicationEntity {
+    private int orderQty;
+
+    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
+    private LocalDateTime currentIssue;
+    public MagazineEntity() {}
+    public MagazineEntity(String t, double p, int c, int o, LocalDateTime d) { super(t, p, c); this.orderQty = o; this.currentIssue = d; }
+    public int getOrderQty() { return orderQty; }
+    public void setOrderQty(int o) { this.orderQty = o; }
+    public void setCurrentIssue(LocalDateTime d) { this.currentIssue = d; }
+    public LocalDateTime getCurrentIssue() { return currentIssue; }
+    @Override public String toString() { return "Mag{issue=" + currentIssue + ", " + super.toString() + "}"; }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof MagazineEntity)) return false;
+        MagazineEntity that = (MagazineEntity) o;
+        return getId() != null && getId().equals(that.getId());
+    }
+
+    @Override
+    public int hashCode() {
+        return getClass().hashCode();
+    }
+
+}
+
+```
+
+--- FILE: src/main/java/csd230/lab1/entities/TicketEntity.java ---
+```
+package csd230.lab1.entities;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.Entity;
+
+import java.util.Objects;
+
+@Entity @DiscriminatorValue("TICKET")
+public class TicketEntity extends ProductEntity {
+    private String description;
+    @Column(name = "ticket_price") private double price;
+    public TicketEntity() {}
+    public TicketEntity(String d, double p) { this.description = d; this.price = p; }
+
+    @Override public void sellItem() { System.out.println("Selling Ticket: " + description + " for $" + price); }
+    @Override public double getPrice() { return price; }
+
+    public String getDescription() { return description; }
+    public void setDescription(String d) { this.description = d; }
+    public void setPrice(double p) { this.price = p; }
+    @Override public String toString() { return "Ticket{desc='" + description + "', price=" + price + "}"; }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof TicketEntity)) return false;
+        TicketEntity that = (TicketEntity) o;
+        return getId() != null && getId().equals(that.getId());
+    }
+
+    @Override
+    public int hashCode() {
+        return getClass().hashCode();
+    }
+
+}
+
+```
+
