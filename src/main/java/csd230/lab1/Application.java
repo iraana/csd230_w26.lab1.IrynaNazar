@@ -1,11 +1,15 @@
 package csd230.lab1;
 
+
 import com.github.javafaker.Commerce;
 import com.github.javafaker.Faker;
 import csd230.lab1.entities.BookEntity;
 import csd230.lab1.entities.CartEntity;
 import csd230.lab1.entities.ProductEntity;
 import csd230.lab1.entities.UserEntity;
+import csd230.lab1.pojos.Cart;
+import csd230.lab1.pojos.Magazine;
+import csd230.lab1.pojos.Product;
 import csd230.lab1.repositories.CartRepository;
 import csd230.lab1.repositories.ProductRepository;
 import csd230.lab1.repositories.UserEntityRepository;
@@ -18,7 +22,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
+
 import java.util.List;
+import java.util.Optional;
 
 
 @SpringBootApplication
@@ -40,18 +46,6 @@ public class Application implements CommandLineRunner {
         this.passwordEncoder = passwordEncoder;
     }
 
-    @Bean
-    public WebMvcConfigurer corsConfigurer() {
-        return new WebMvcConfigurer() {
-            @Override
-            public void addCorsMappings(CorsRegistry registry) {
-                // Allow access to all /api endpoints from any origin
-                registry.addMapping("/api/**").allowedOrigins("*");
-            }
-        };
-    }
-
-
 
     public static void main(String[] args) {
         SpringApplication.run(Application.class, args);
@@ -67,69 +61,27 @@ public class Application implements CommandLineRunner {
         com.github.javafaker.Book fakeBook = faker.book();
         String name = cm.productName();
         String description = cm.material();
-        String priceString = faker.commerce().price();
 
+        for (int i = 0; i < 10; i++) {
+            // We call the faker methods inside the loop so each book gets unique data
+            String title = faker.book().title();
+            String author = faker.book().author();
+            String priceString = faker.commerce().price();
 
-        for (int i = 0; i < 5; i++) {
-
+            // Create the book entity with the random data
             BookEntity book = new BookEntity(
-                    faker.book().title(),
-                    Double.parseDouble(faker.commerce().price()),
-                    10 + i,
-                    faker.book().author()
+                    title,
+                    Double.parseDouble(priceString),
+                    10,      // Defaulting to 10 copies each
+                    author
             );
 
+            // Save to database
             productRepository.save(book);
+
+            System.out.println("Saved Book " + (i + 1) + ": " + title + " by " + author);
         }
 
-
-
-        // --- START NEW CODE ---
-        csd230.lab1.entities.MagazineEntity magazine = new csd230.lab1.entities.MagazineEntity(
-                faker.lorem().word() + " Magazine",
-                12.99,
-                20,
-                50,
-                java.time.LocalDateTime.now()
-        );
-
-
-//        CartEntity cart = new CartEntity();
-//        cartRepository.save(cart);
-//
-//
-//        // create a book
-//        // add book to the cart
-//        cart.addProduct(book);
-//        // book.setCart(cart); // dont have to set cart because cart.addProduct() does it for you
-//        cartRepository.save(cart);
-//
-//
-//        cart.addProduct(magazine);
-//        // magazine.setCart(cart);
-//        cartRepository.save(cart);
-
-
-
-
-        // productRepository.save(book);
-
-
-
-
-        List<ProductEntity> allProducts = productRepository.findAll();
-
-
-        for (ProductEntity p : allProducts) {
-            System.out.println(p.toString());
-        }
-        List<CartEntity> allCarts = cartRepository.findAll();
-        for (CartEntity c : allCarts) {
-            System.out.println(c.toString());
-            for (ProductEntity p : c.getProducts()) {
-                System.out.println(p.toString());
-            }
-        }
 
 
         // ------------------------------------
@@ -149,8 +101,26 @@ public class Application implements CommandLineRunner {
 
         System.out.println("Default users created: admin/admin and user/user");
 
-
+        // Check if a cart exists, if not, create one
+        if (cartRepository.count() == 0) {
+            CartEntity defaultCart = new CartEntity();
+            cartRepository.save(defaultCart);
+            System.out.println("Default Cart created with ID: " + defaultCart.getId());
+        }
     }
+    @Bean
+    public WebMvcConfigurer corsConfigurer() {
+        return new WebMvcConfigurer() {
+            @Override
+            public void addCorsMappings(CorsRegistry registry) {
+                registry.addMapping("/api/**")
+                        .allowedOrigins("http://localhost:5173") // Explicitly allow your Vite dev server
+                        .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS") // Allow these methods
+                        .allowedHeaders("*"); // Allow all headers
+            }
+        };
+    }
+
 
 
 }
